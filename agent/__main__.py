@@ -17,6 +17,7 @@ HELP = """Commands (run from the repo's top folder):
   python -m agent run --only research  Run just one skill
   python -m agent post               Hand approved Facebook posts to Facebook's scheduler
   python -m agent post --dry-run     Show what would be scheduled, without sending anything
+  python -m agent post-stories       Post the next approved Story frames that are due (3 by default)
   python -m agent approve ID         Approve one post waiting in library/04-review
   python -m agent approve --all      Approve every post waiting in library/04-review
   python -m agent status             Count what's in each library folder
@@ -102,6 +103,7 @@ def main(argv=None) -> int:
     pp = sub.add_parser("plan"); pp.add_argument("--json", action="store_true")
     rp = sub.add_parser("run"); rp.add_argument("--only")
     po = sub.add_parser("post"); po.add_argument("--dry-run", action="store_true")
+    ps = sub.add_parser("post-stories"); ps.add_argument("--dry-run", action="store_true")
     apv = sub.add_parser("approve"); apv.add_argument("ids", nargs="*"); apv.add_argument("--all", action="store_true")
     apv.add_argument("--by", default=os.environ.get("APPROVER", ""))
     sub.add_parser("status")
@@ -126,6 +128,10 @@ def main(argv=None) -> int:
         return engine_api.run(only=a.only)
     if a.cmd == "post":
         for line in post.run(dry_run=a.dry_run):
+            print(line)
+        return 0
+    if a.cmd == "post-stories":
+        for line in post.post_stories(dry_run=a.dry_run):
             print(line)
         return 0
     if a.cmd == "approve":

@@ -120,6 +120,8 @@ def run(root: Path | None = None, dry_run: bool = False, page: FacebookPage | No
             if d.get("platform"):
                 log.append(f"- {pkg.id}: skipped. Posting to {d['platform']} isn't in the code yet, so it waits in 05-approved.")
             continue
+        if d.get("format") == "story":
+            continue   # Stories go out in the Stories runs (post_stories), not through Facebook's scheduler
         if (d.get("posted") or {}).get("post_id"):
             library.move(pkg, "posted", root)
             log.append(f"- {pkg.id}: already on Facebook, moved to 06-posted.")
@@ -186,4 +188,83 @@ def run(root: Path | None = None, dry_run: bool = False, page: FacebookPage | No
         f = rep / f"posting-log_{now.astimezone(ZoneInfo(s.timezone)).date().isoformat()}.md"
         with f.open("a", encoding="utf-8") as out:
             out.write(f"## Posting run {now.isoformat(timespec='minutes')}\n" + "\n".join(log) + "\n\n")
+    return log
+
+
+def post_stories(root: Path | None = None, dry_run: bool = False, page: FacebookPage | None = None,
+                 now: datetime | None = None) -> list[str]:
+    """One Stories run: posts the next few approved story frames that are due today or earlier.
+
+    Facebook can't hold Stories for later, so the Stories workflow runs at set times each day
+    and this posts `stories.per_run` frames each time (3 by default).
+    """
+    root = root or paths.ROOT
+    s = Settings(root)
+    now = now or datetime.now(timezone.utc)
+    tz = ZoneInfo(s.timezone)
+    today = now.astimezone(tz).date().isoformat()
+    log: list[str] = []
+    if s.test_mode and not dry_run:
+        dry_run = True
+        log.append("Test mode is on, so no Stories are sent to Facebook. This is what would have gone out:")
+    if not (s.platform_on("facebook") and str(s.get("platforms.facebook.stories.enabled", False)).lower() == "true"):
+        log.append("Facebook Stories are turned off in settings.yaml (platforms → facebook → stories → enabled).")
+        return log
+    per_run = s.int_value("platforms.facebook.stories.per_run", 3)
+    terms = banned_terms(root)
+    fb = page
+    sent = 0
+    due = [p for p in library.list_packages("approved", root)
+           if p.data.get("platform") == "facebook" and p.data.get("format") == "story"
+           and (p.data.get("planned_date") or today)[:10] <= today]
+    due.sort(key=lambda p: (p.data.get("planned_date") or "", p.data.get("scheduled_time") or "", p.id))
+    for pkg in due:
+        if sent >= per_run:
+            break
+        d = pkg.data
+        if s.approval_required and not library.approval_still_valid(pkg):
+            to_review(pkg, "Changed after it was approved, or never approved. Approve it again.", root)
+            log.append(f"- {pkg.id}: sent back to 04-review (needs a fresh approval).")
+            continue
+        hits = find_banned(message_for(pkg), terms)
+        if hits:
+            to_review(pkg, "Uses words from the never lists in brand/words.md: " + ", ".join(hits), root)
+            log.append(f"- {pkg.id}: sent back to 04-review (uses {', '.join(hits)}).")
+            continue
+        done = {f["file"] for f in (d.get("posted") or {}).get("frames", [])}
+        frames = [f for f in pkg.media_paths() if f.name not in done]
+        missing = [f.name for f in frames if not f.exists()]
+        if missing:
+            log.append(f"- {pkg.id}: waiting, frame files aren't in the package yet ({', '.join(missing)}).")
+            continue
+        for frame in frames:
+            if sent >= per_run:
+                break
+            if dry_run:
+                log.append(f"- {pkg.id}: would post Story frame {frame.name}.")
+                sent += 1
+                continue
+            try:
+                fb = fb or FacebookPage(version=str(s.get("platforms.facebook.graph_api_version", "v26.0")))
+                post_id = (fb.video_story(frame) if frame.suffix.lower() in VIDEO_EXT else fb.photo_story(frame))
+            except FacebookError as e:
+                d.setdefault("posted", {})["error"] = str(e)
+                pkg.save()
+                log.append(f"- {pkg.id}: Story frame {frame.name} FAILED. {e}")
+                return log
+            d.setdefault("posted", {}).setdefault("frames", []).append(
+                {"file": frame.name, "post_id": post_id, "time": now.isoformat()})
+            pkg.save()
+            sent += 1
+            log.append(f"- {pkg.id}: posted Story frame {frame.name} (post {post_id}).")
+        if not dry_run and len((d.get("posted") or {}).get("frames", [])) >= len(pkg.media_paths()):
+            d["status"] = "posted"
+            pkg.save()
+            library.move(pkg, "posted", root)
+    if sent == 0 and len(log) <= 1:
+        log.append("No approved Stories were due.")
+    rep = paths.stage_dir("reports", root)
+    rep.mkdir(parents=True, exist_ok=True)
+    with (rep / f"posting-log_{now.astimezone(tz).date().isoformat()}.md").open("a", encoding="utf-8") as out:
+        out.write(f"## Stories run {now.isoformat(timespec='minutes')}\n" + "\n".join(log) + "\n\n")
     return log

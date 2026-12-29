@@ -37,6 +37,12 @@ platforms:
     # running when they go live. Facebook takes posts 10 minutes to 30 days ahead.
     schedule_with_facebook: true
     graph_api_version: "v26.0"
+    # Facebook Stories go live the moment they're sent, so the Stories workflow
+    # (.github/workflows/stories.yml) runs at set times and posts a few each time.
+    stories:
+      enabled: true
+      per_run: 3
+      run_times: ["10:00", "16:00"]   # change the cron lines in stories.yml to match
   pinterest:
     enabled: true
     pins_per_week: [7]

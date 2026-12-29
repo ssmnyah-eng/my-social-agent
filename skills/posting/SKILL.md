@@ -45,7 +45,8 @@ Publish every approved post at its scheduled time on the right platform, with no
      3. One-image posts go to the Page's photos.
      4. Carousels upload each image as a hidden photo first, then make one feed post with all of them attached.
      5. Video posts go to the Page's videos.
-     6. Before sending, the code checks: status is approved, the approval still matches the post, it has never been sent before, and it uses no word from the never lists in `brand/words.md`. Anything that fails goes back to 04 Review with the reason.
+     6. Stories can't be scheduled ahead on Facebook. They go out in the Stories runs instead (`python -m agent post-stories`, twice a day in `.github/workflows/stories.yml`), a few frames each run. Photo frames go to the Page's photo stories, video frames to its video stories.
+     7. Before sending, the code checks: status is approved, the approval still matches the post, it has never been sent before, and it uses no word from the never lists in `brand/words.md`. Anything that fails goes back to 04 Review with the reason.
    - **Pinterest**
      1. Create the pin with the board ID, title, description, link, alt text and image.
      2. For video pins, upload the video first, wait until it is ready, then create the pin.

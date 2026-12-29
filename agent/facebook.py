@@ -132,6 +132,27 @@ class FacebookPage:
             return now + MIN_AHEAD + timedelta(minutes=5), "its time had passed or was too close, so it goes out 15 minutes from now"
         return when, ""
 
+    # ---- stories (Meta publishes these right away; they can't be scheduled ahead) ----
+    def photo_story(self, image: Path) -> str:
+        with open(image, "rb") as f:
+            up = self._call("POST", f"{self.page_id}/photos", data={"published": "false"},
+                            files={"source": (Path(image).name, f)})
+        body = self._call("POST", f"{self.page_id}/photo_stories", data={"photo_id": up["id"]})
+        return body.get("post_id", "")
+
+    def video_story(self, video: Path) -> str:
+        start = self._call("POST", f"{self.page_id}/video_stories", data={"upload_phase": "start"})
+        size = Path(video).stat().st_size
+        with open(video, "rb") as f:
+            resp = self.http.request("POST", start["upload_url"], data=f.read(), timeout=600,
+                                     headers={"Authorization": f"OAuth {self.token}", "offset": "0",
+                                              "file_size": str(size)})
+        if not resp.ok:
+            raise FacebookError(_redact(f"Story video upload failed: {resp.text[:300]}", self.token))
+        body = self._call("POST", f"{self.page_id}/video_stories",
+                          data={"video_id": start["video_id"], "upload_phase": "finish"})
+        return body.get("post_id", "")
+
     # ---- posting ----
     def schedule(self, *, message: str, when: datetime, link: str = "",
                  images: list[Path] | None = None, video: Path | None = None,

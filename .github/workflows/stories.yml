@@ -1,0 +1,40 @@
+# Posts approved Facebook Stories twice a day, 3 each time (settings: platforms → facebook → stories).
+# Facebook can't hold Stories for later, so this runs at the times they should go out.
+# Times are in UTC: 15:00 = 10 AM New York in winter (11 AM in summer), 21:00 = 4 PM (5 PM in summer).
+name: Stories (twice a day)
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social-agent
+  cancel-in-progress: false
+
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install PyYAML requests
+      - name: Post the next Stories
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+        run: python -m agent post-stories
+      - name: Save
+        run: |
+          git config user.name "social-agent"
+          git config user.email "social-agent@users.noreply.github.com"
+          git add library
+          git diff --cached --quiet || git commit -m "Stories run $(date -u +%Y-%m-%dT%H:%M)"
+          git pull --rebase -q
+          git push

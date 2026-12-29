@@ -31,6 +31,7 @@ The agent is a social media manager made of small jobs called **skills**. Each s
 | Library | `library/` | The 7 folders posts move through. |
 | Daily run | `.github/workflows/social-agent.yml` | Starts the whole thing once a day, by itself. |
 | Approve button | `.github/workflows/approve-posts.yml` | How a person says yes to posts. |
+| Stories runs | `.github/workflows/stories.yml` | Posts approved Stories twice a day, 3 each time. |
 
 ### The library folders
 | Folder | What's in it |
@@ -61,7 +62,8 @@ The agent is a social media manager made of small jobs called **skills**. Each s
 5. **Posts that pass quality-check go to `04-review`** and wait for a person's yes (when approval is on).
 6. **A person approves** them with the Approve posts button.
 7. **The posting code hands approved posts to Facebook's own scheduler.** Facebook then publishes each one at its time. Nothing has to be running at that moment.
-8. **The run saves everything** back to the repo, so the next day picks up where it left off.
+8. **Stories are different:** Facebook can't hold them for later, so the Stories workflow runs at 10 AM and 4 PM (New York, winter time) and posts 3 approved Story frames each time. To change the times, edit the two `cron` lines in `.github/workflows/stories.yml` (they're in UTC) and `run_times` in `config/settings.yaml`. To change how many, edit `per_run`.
+9. **The run saves everything** back to the repo, so the next day picks up where it left off.
 
 ### Safety built into the code
 - Nothing posts unless a person approved it (when approval is on).
@@ -73,7 +75,8 @@ The agent is a social media manager made of small jobs called **skills**. Each s
 
 ### What's not automatic yet
 - **Engagement** (replying to comments) still needs a person to run it in Claude Code.
-- **Posting to Instagram and Pinterest** is in the skills but not in the posting code yet. Only Facebook posts go out by themselves.
+- **Posting to Instagram and Pinterest** is in the skills but not in the posting code yet. Only Facebook posts and Facebook Stories go out by themselves.
+- **Liking and commenting on other pages before posting** stays manual. Doing it automatically breaks Facebook's rules.
 - **Videos** come from the team's video editor, as the video skill says.
 
 ---
@@ -229,6 +232,8 @@ The daily run uses **Claude Code**, signed in with the brand owner's Claude acco
 5. Open `library/04-review/REVIEW.md` to read the posts waiting for a yes.
 
 ### Test 3: approve in test mode
+(Stories: after approving a Story, click **Actions** → **Stories (twice a day)** → **Run workflow**. In test mode it lists the Story frames it would have posted.)
+
 1. Click **Actions**, then **Approve posts**, then **Run workflow**.
 2. In **Post IDs**, type one post's ID from `REVIEW.md` (or `all`). Add your name.
 3. Click **Run workflow**.

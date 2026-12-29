@@ -34,6 +34,7 @@ Turn story text into a set of finished 1080 × 1920 story frames.
 8. If a photo was used, save its ID and creator to `credits`.
 9. Add the frame file names to the package's `media` field in order.
 10. Leave the package in 03 Drafts with `status: "draft"` for quality-check.
+11. Each frame goes out as its own Facebook Story. Once approved, the Stories workflow posts them twice a day, 3 at a time by default (`platforms → facebook → stories` in `settings.yaml`), oldest planned date first.
 
 ## 5. Examples
 Put story sets that look right in `examples/`.

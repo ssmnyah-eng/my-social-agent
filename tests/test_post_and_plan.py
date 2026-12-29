@@ -129,3 +129,54 @@ def test_review_sheet_shows_caption_and_pictures(repo):
     text = f.read_text()
     assert "## p7" in text and "> Line one" in text
     assert "![slide-01.jpg](p7/slide-01.jpg)" in text and "![slide-02.jpg](p7/slide-02.jpg)" in text
+
+
+class FakeStoryPage:
+    def __init__(self):
+        self.stories = []
+
+    def photo_story(self, image):
+        self.stories.append(image.name)
+        return f"s{len(self.stories)}"
+
+    def video_story(self, video):
+        self.stories.append(video.name)
+        return f"v{len(self.stories)}"
+
+
+def story_pkg(repo, pid, n):
+    pkg = make_pkg(repo, "review", pid, format="story", planned_date="2030-01-01",
+                   media=[f"story-0{i}.jpg" for i in range(1, n + 1)], caption="")
+    for i in range(1, n + 1):
+        (pkg.folder / f"story-0{i}.jpg").write_bytes(b"x")
+    return library.approve(pkg, root=repo)
+
+
+def test_stories_post_three_per_run(repo):
+    facebook_only(repo)
+    story_pkg(repo, "s1", 4)
+    story_pkg(repo, "s2", 2)
+    fb = FakeStoryPage()
+    post.post_stories(repo, page=fb, now=NOW)
+    assert fb.stories == ["story-01.jpg", "story-02.jpg", "story-03.jpg"]
+    post.post_stories(repo, page=fb, now=NOW)
+    assert fb.stories[3:] == ["story-04.jpg", "story-01.jpg", "story-02.jpg"]
+    assert {p.id for p in library.list_packages("posted", repo)} == {"s1", "s2"}
+    # the regular posting run leaves Stories alone
+    story_pkg(repo, "s3", 1)
+    fake = FakePage()
+    post.run(repo, page=fake, now=NOW)
+    assert fake.sent == [] and library.list_packages("approved", repo)[0].id == "s3"
+
+
+def test_story_api_calls():
+    from agent.facebook import FacebookPage
+    from test_facebook import FakeResp, FakeSession
+    import tempfile, pathlib
+    img = pathlib.Path(tempfile.mkdtemp()) / "story-01.jpg"
+    img.write_bytes(b"x")
+    s = FakeSession([FakeResp(200, {"id": "ph1"}), FakeResp(200, {"success": True, "post_id": "st1"})])
+    fb = FacebookPage("123", "T", session=s, sleep=lambda _: None)
+    assert fb.photo_story(img) == "st1"
+    assert s.calls[0]["data"]["published"] == "false" and s.calls[1]["url"].endswith("/123/photo_stories")
+    assert s.calls[1]["data"]["photo_id"] == "ph1"
