@@ -102,6 +102,13 @@ def make_plan(root: Path | None = None, now: datetime | None = None) -> Plan:
     brand_blanks = [b for b in rep.blanks if b.file.startswith("brand/")]
     if brand_blanks:
         answers = root / "library" / "01-research" / "intake-answers.md"
+        brief = root / "library" / "01-research" / "brand-research.md"
+        if not brief.exists():
+            steps.append(Step("research", "new brand: fill in the brand research brief "
+                              "(skills/research/templates/research-brief.md) and stop"))
+            return Plan(steps, "after the brand research, a person picks a theme in "
+                        "library/01-research/brand-research.md (section 7) and saves the intake answers as "
+                        "library/01-research/intake-answers.md", waiting)
         if answers.exists():
             steps.append(Step("intake", f"{len(brand_blanks)} brand form blanks can be filled from the intake answers"))
             return Plan(steps, "the rest waits until intake has filled in the brand forms", waiting)

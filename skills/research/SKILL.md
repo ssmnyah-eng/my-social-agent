@@ -22,6 +22,21 @@ Find timely topics the audience cares about and turn them into the week's post i
 - Google Drive (read and save)
 
 ## 4. Steps
+
+### For a new brand: the brand research pass (once, before intake)
+Run this instead of the weekly steps when the `brand/` forms are still blank and `library/01-research/brand-research.md` doesn't exist yet.
+1. Copy `templates/research-brief.md` to `library/01-research/brand-research.md`.
+2. Read the brand's website and every social page you can find for it. If its pages are empty, say so in section 1.
+3. Search for the audience's questions and words (forums, reviews, "People also ask", comments on similar pages) and fill in section 2, copying their words exactly.
+4. Find 3 to 5 similar pages and fill in section 3 for each one.
+5. Write 2 or 3 clearly different theme directions in section 4, each based on what you found.
+6. Fill in section 5 for every platform turned on in `config/settings.yaml`.
+7. List what you couldn't find in section 6, as questions for the brand owner.
+8. Leave section 7 blank. A person picks the theme.
+9. Give every finding a source link. Write "not found" instead of guessing.
+10. Stop. Nothing else runs until a person picks a theme and the intake answers are saved.
+
+### Every week
 1. Read `audience.md`, `pillars.md` and `words.md`.
 2. Read `settings.yaml` and add up the number of posts needed this week for every platform and format that is turned on.
 3. Open the latest `learnings.json` from 07 Reports.
@@ -61,6 +76,7 @@ Find timely topics the audience cares about and turn them into the week's post i
 Put good and weak idea examples in `examples/`. Under each one, write why it is good or weak.
 
 ## 6. Output
+- New brand: `brand-research.md` in 01 Research, from `templates/research-brief.md`
 - `research_YYYY-MM-DD.md` in 01 Research
 - One post package per idea in 02 Ideas, `status: "idea"`, with the `idea`, `pillar`, `platform`, `format` and `hook` fields filled in
 
