@@ -82,6 +82,11 @@ The agent is a social media manager made of small jobs called **skills**. Each s
 
 The template stays yours. Each brand gets its own private copy.
 
+**First time only, in your template repo:**
+1. Open `my-social-agent` on GitHub, click **Settings**, then **General**.
+2. Tick **Template repository**. (This makes the **Use this template** button appear.)
+
+**For each brand:**
 1. Sign in to GitHub as the person who will own the brand's copy (the brand owner's account, so the copy is theirs).
 2. Open the template repo `my-social-agent` on GitHub.
 3. Click **Use this template**, then **Create a new repository**.
