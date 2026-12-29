@@ -10,7 +10,6 @@ Collect everything the agent needs to know about a new brand, then fill in the `
 
 ## 2. Inputs
 - `templates/intake-form.md` — the questions the brand answers
-- `library/01-research/brand-research.md` — the brand research brief, with the theme a person picked in section 7
 - The brand's answers (pasted in, or the filled-in form saved in **01 Research**)
 - The brand's website and current social accounts
 - Logo files, fonts and photos the brand sends
@@ -22,7 +21,7 @@ Collect everything the agent needs to know about a new brand, then fill in the `
 
 ## 4. Steps
 1. Send the brand `templates/intake-form.md` and ask them to answer every question.
-2. When the answers come back, read them all once before writing anything. Read `brand-research.md` too: use the picked theme's colors, fonts, style, voice and pillars wherever the answers leave them open. The brand's own answers win when the two differ.
+2. When the answers come back, read them all once before writing anything.
 3. Read the brand's website and last 30 posts on each account they gave.
    1. Write down how they already talk: words, emojis, sentence length.
    2. Copy 3 captions that sound most like them for `voice.md`.

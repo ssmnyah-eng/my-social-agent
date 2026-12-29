@@ -47,8 +47,7 @@ The agent is a social media manager made of small jobs called **skills**. Each s
 1. **The daily run starts** at 8 AM New York time (9 AM in summer).
 2. **Setup check.** It lists anything still blank in `SETUP-TODO.md`. If the brand forms are blank, nothing gets made until they're filled in.
 3. **The plan.** The code decides what's due today and why:
-   - **brand research**: only once, for a new brand: the research brief and theme directions to pick from
-   - **intake**: only once, to fill in the brand forms from the brand's answers and the picked theme
+   - **intake**: only once, to fill in the brand forms from the brand's answers
    - **audience-voice**: once a month, collects the audience's real words
    - **research**: once a week, finds topics and turns them into ideas
    - **planning**: after research, builds the week's calendar
@@ -110,12 +109,6 @@ Note: if the template repo is public, anyone with the link can read your skills 
 ---
 
 ## Part 3: Fill in the brand
-
-**Start with the brand research.** For a new brand, the first run fills in a research brief (`skills/research/templates/research-brief.md`) and saves it as `library/01-research/brand-research.md`: the brand today, who it's for, 3 to 5 similar pages, 2 or 3 theme directions with colors, fonts, voice and post ideas, and questions for the owner.
-1. Run the daily workflow once by hand (Part 6, Test 2), or ask Claude Code to run today's cycle.
-2. Open `library/01-research/brand-research.md` and read the theme directions.
-3. In section 7 at the bottom, write the theme you picked, any changes, your name and the date. Commit.
-4. Then fill in the brand one of the two ways below. Intake uses the picked theme for anything the answers leave open.
 
 `SETUP-TODO.md` in the brand's copy lists every blank, file by file, with the line number. There are two ways to fill them in.
 

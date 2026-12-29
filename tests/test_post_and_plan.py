@@ -89,20 +89,12 @@ def test_image_post_waits_for_its_image(repo):
     assert "image files aren't in the package yet" in log[0]
 
 
-def test_new_brand_starts_with_the_research_brief(repo):
-    p = plan.make_plan(repo, now=NOW)
-    assert [s.skill for s in p.steps] == ["research"] and "brand research brief" in p.steps[0].why
-    assert "picks a theme" in p.stopped
-
-
 def test_plan_stops_while_brand_is_blank(repo):
-    (repo / "library/01-research/brand-research.md").write_text("brief")
     p = plan.make_plan(repo, now=NOW)
     assert p.steps == [] and "brand forms still have" in p.stopped
 
 
 def test_plan_runs_intake_when_answers_exist(repo):
-    (repo / "library/01-research/brand-research.md").write_text("brief")
     (repo / "library/01-research/intake-answers.md").write_text("answers")
     p = plan.make_plan(repo, now=NOW)
     assert [s.skill for s in p.steps] == ["intake"]
