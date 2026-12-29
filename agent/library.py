@@ -153,9 +153,16 @@ def write_review_sheet(root: Path | None = None) -> Path:
         note = (d.get("checks") or {}).get("posting") or (d.get("checks") or {}).get("summary")
         if note:
             lines.append(f"- **Note:** {note}")
-        if d.get("media"):
-            lines.append("- **Media:** " + ", ".join(m.get("file", "") if isinstance(m, dict) else m for m in d["media"]))
+        lines.append(f"- **To change it:** edit `{p.folder.name}/post.json`")
         lines += ["", "> " + (d.get("caption") or d.get("hook") or "(no caption yet)").replace("\n", "\n> "), ""]
+        # Show the graphics right on the page, in order.
+        for m in d.get("media") or []:
+            name = m.get("file", "") if isinstance(m, dict) else m
+            if name and Path(name).suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                lines.append(f"![{name}]({p.folder.name}/{name})")
+            elif name:
+                lines.append(f"- Video: [{name}]({p.folder.name}/{name})")
+        lines.append("")
     f = paths.stage_dir("review", root) / "REVIEW.md"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text("\n".join(lines) + "\n", encoding="utf-8")

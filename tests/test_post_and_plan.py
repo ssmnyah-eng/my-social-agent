@@ -121,3 +121,11 @@ def test_test_mode_sends_nothing(repo):
     log = post.run(repo, page=fb, now=NOW)
     assert fb.sent == [] and "Test mode is on" in log[0] and "would schedule a text post" in log[1]
     assert library.list_packages("approved", repo)[0].id == "p6"
+
+
+def test_review_sheet_shows_caption_and_pictures(repo):
+    make_pkg(repo, "review", "p7", format="carousel", media=["slide-01.jpg", "slide-02.jpg"], caption="Line one")
+    f = library.write_review_sheet(repo)
+    text = f.read_text()
+    assert "## p7" in text and "> Line one" in text
+    assert "![slide-01.jpg](p7/slide-01.jpg)" in text and "![slide-02.jpg](p7/slide-02.jpg)" in text
