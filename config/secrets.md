@@ -2,12 +2,23 @@
 
 Add each key in **GitHub → Settings → Secrets and variables → Actions** using the exact name below. Never paste a real key into this file or any other file in the repo.
 
+## The minimum for a Facebook-only brand
+| Secret name | What it's for |
+|---|---|
+| `CLAUDE_CODE_OAUTH_TOKEN` | Runs the skills on the Claude account's plan (made with `claude setup-token`). Or use `ANTHROPIC_API_KEY` instead to pay per use. |
+| `FACEBOOK_PAGE_ID` | Which Facebook Page to post to |
+| `META_PAGE_ACCESS_TOKEN` | The long-lived Page token that lets the agent schedule posts (needs `pages_manage_posts` and `pages_read_engagement`) |
+
+Step-by-step for each one: `docs/START-HERE.md`, Parts 4 and 5. `python -m agent check` lists the ones that are still missing.
+
+## Every key the agent can use
 | Secret name | What it's for | Where to get it |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Claude, which runs every skill | console.anthropic.com → API Keys |
-| `META_APP_ID` | Facebook and Instagram posting | developers.facebook.com → My Apps → your app |
-| `META_APP_SECRET` | Facebook and Instagram posting | Same app → Settings → Basic |
-| `META_PAGE_ACCESS_TOKEN` | Posting to the Facebook Page and its connected Instagram | Graph API Explorer → long-lived Page token |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Claude Code runs every skill on the Claude account's plan | Run `claude setup-token` on a computer signed in to that Claude account |
+| `ANTHROPIC_API_KEY` | The other way: `python -m agent run` pays per use | platform.claude.com → API Keys |
+| `META_APP_ID` | Only for `python -m agent facebook-token` (making the Page token). Not needed as a secret. | developers.facebook.com → My Apps → your app |
+| `META_APP_SECRET` | Same as above. Not needed as a secret. | Same app → App settings → Basic |
+| `META_PAGE_ACCESS_TOKEN` | Posting to the Facebook Page and its connected Instagram | Graph API Explorer → long-lived Page token (docs/START-HERE.md, Part 4) |
 | `FACEBOOK_PAGE_ID` | Which Facebook Page to post to | Page → About → Page transparency, or Graph API Explorer |
 | `INSTAGRAM_BUSINESS_ACCOUNT_ID` | Which Instagram account to post to (must be a Business or Creator account linked to the Page) | Graph API Explorer → `me/accounts?fields=instagram_business_account` |
 | `PINTEREST_ACCESS_TOKEN` | Pinterest posting | developers.pinterest.com → My apps |

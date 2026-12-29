@@ -1,0 +1,48 @@
+# Approve posts waiting in library/04-review, then schedule them on Facebook right away.
+# Read library/04-review/REVIEW.md first. Actions → Approve posts → Run workflow.
+name: Approve posts
+
+on:
+  workflow_dispatch:
+    inputs:
+      posts:
+        description: "Post IDs to approve, separated by spaces, or the word all"
+        required: true
+      approver:
+        description: "Your name (saved with the approval)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install PyYAML requests
+      - name: Approve
+        env:
+          POSTS: ${{ inputs.posts }}
+          APPROVER: ${{ inputs.approver }}
+          AGENT_APPROVE_OK: "1"
+        run: |
+          set -f
+          if [ "$POSTS" = "all" ]; then python -m agent approve --all; else python -m agent approve $POSTS; fi
+      - name: Schedule on Facebook
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+        run: |
+          python -m agent post
+          python -m agent review-sheet
+      - name: Save
+        run: |
+          git config user.name "social-agent"
+          git config user.email "social-agent@users.noreply.github.com"
+          git add library
+          git diff --cached --quiet || git commit -m "Approved posts $(date -u +%Y-%m-%d)"
+          git push

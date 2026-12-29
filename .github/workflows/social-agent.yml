@@ -1,0 +1,84 @@
+# Runs the agent once a day, then hands approved posts to Facebook's scheduler.
+# Setup steps: docs/START-HERE.md, Part 5.
+name: Social agent (daily)
+
+on:
+  schedule:
+    - cron: "0 13 * * *"    # 13:00 UTC = 8:00 AM New York in winter, 9:00 AM in summer
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "claude-code (uses the Claude account's plan) or claude-api (pay per use with ANTHROPIC_API_KEY)"
+        default: claude-code
+        required: true
+
+permissions:
+  contents: write     # to save the library folder back to the repo
+  id-token: write     # needed by claude-code-action
+
+concurrency:
+  group: social-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the agent's tools
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Setup check (what's still blank)
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python -m agent check || true
+          python -m agent plan
+          if [ -n "$FACEBOOK_PAGE_ID" ]; then python -m agent facebook-test || true; fi
+
+      - name: Run today's skills (Claude Code, on the Claude account's plan)
+        if: ${{ github.event_name == 'schedule' || inputs.engine == 'claude-code' }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: >-
+            Run today's cycle for this brand exactly as CLAUDE.md says under "Running a cycle".
+            Do not post or schedule anything yourself, and do not approve anything: the next workflow step does posting.
+            Finish by writing the run summary file.
+          claude_args: >-
+            --max-turns 200
+            --allowedTools "Bash(python -m agent:*),Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task"
+
+      - name: Run today's skills (Claude API, pay per use)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.engine == 'claude-api' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m agent run
+
+      - name: Schedule approved posts on Facebook
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+        run: |
+          python -m agent post
+          python -m agent review-sheet
+
+      - name: Save the library back to the repo
+        if: always()
+        run: |
+          git config user.name "social-agent"
+          git config user.email "social-agent@users.noreply.github.com"
+          git add library SETUP-TODO.md brand config/settings.yaml skills/engagement/templates/replies.md
+          git diff --cached --quiet || git commit -m "Agent run $(date -u +%Y-%m-%d)"
+          git push

@@ -1,0 +1,7 @@
+# Builds the runner image. From the repo's top folder:
+#   gcloud builds submit --config deploy/google-cloud/cloudbuild.yaml \
+#     --substitutions=_IMAGE=us-central1-docker.pkg.dev/PROJECT_ID/social-agent/runner .
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "$_IMAGE", "-f", "deploy/google-cloud/Dockerfile", "."]
+images: ["$_IMAGE"]

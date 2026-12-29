@@ -29,10 +29,10 @@ Every post is one folder named `YYYY-MM-DD_platform_format_short-title` with:
 ```json
 {
   "id": "2026-11-03_instagram_reel_morning-routine",
-  "status": "idea | draft | editing | approved | needs_review | posted | failed",
+  "status": "idea | draft | editing | needs_review | approved | scheduled | posted | failed",
   "pillar": "Pillar name from brand/pillars.md",
   "platform": "instagram | facebook | pinterest | tiktok | youtube | linkedin",
-  "format": "reel | carousel | pin | story | image",
+  "format": "reel | carousel | pin | story | image | text | video",
   "static_type": "tip | quote | stat | offer | testimonial",
   "goal": "reach | trust | sales",
   "planned_date": "",
@@ -59,7 +59,13 @@ Every post is one folder named `YYYY-MM-DD_platform_format_short-title` with:
 
 Only the fields that fit the format get filled in.
 
-## Where packages live (Google Drive)
+**Facebook formats:** `text` (words only, with an optional `link`), `image` (one picture), `carousel` (several pictures in one post), `video`/`reel` (one video). `media` lists the file names inside the package folder, in order, for example `["slide-01.jpg", "slide-02.jpg"]`. `scheduled_time` is an ISO time with the time zone, for example `2027-01-06T12:00:00-05:00`; if it's blank, the posting code uses `planned_date` and the first Facebook posting time in `settings.yaml`.
+
+**Approval:** the `approval` field is written only by `python -m agent approve` (or the Approve posts workflow). It holds a fingerprint of the post, so a post that changes after it was approved has to be approved again.
+
+## Where packages live
+
+In this repo the stages are the `library/` folders (`library/01-research` to `library/07-reports`). If `storage` in `settings.yaml` is set to `drive`, the same stages are Google Drive folders instead.
 | Folder | Status |
 |---|---|
 | 01 Research | raw research notes |
@@ -67,5 +73,5 @@ Only the fields that fit the format get filled in.
 | 03 Drafts | `draft` |
 | 04 Review | `needs_review` |
 | 05 Approved | `approved` |
-| 06 Posted | `posted` |
+| 06 Posted | `scheduled` or `posted` |
 | 07 Reports | weekly reports and learnings |

@@ -39,20 +39,24 @@ Publish every approved post at its scheduled time on the right platform, with no
    - **Instagram story**
      1. Create a media container with `media_type=STORIES` for each frame.
      2. Publish each frame in order.
-   - **Facebook**
-     1. Video posts go to the Page's videos with the caption.
-     2. Image and carousel posts go to the Page's photos (several photos become one post).
+   - **Facebook** (done by code: `python -m agent post`, in `agent/post.py` and `agent/facebook.py`)
+     1. Posts are handed to Facebook's own scheduler ahead of time (`published=false` plus `scheduled_publish_time`), so Facebook publishes them at the right time with nothing running. Facebook takes times from 10 minutes to 30 days ahead. Posts further out wait for a later run.
+     2. Text and link posts go to the Page's feed.
+     3. One-image posts go to the Page's photos.
+     4. Carousels upload each image as a hidden photo first, then make one feed post with all of them attached.
+     5. Video posts go to the Page's videos.
+     6. Before sending, the code checks: status is approved, the approval still matches the post, it has never been sent before, and it uses no word from the never lists in `brand/words.md`. Anything that fails goes back to 04 Review with the reason.
    - **Pinterest**
      1. Create the pin with the board ID, title, description, link, alt text and image.
      2. For video pins, upload the video first, wait until it is ready, then create the pin.
    - **TikTok, YouTube, LinkedIn (plug-in slots, off for now)**
      1. These are turned off in `settings.yaml` until each one is connected.
-     2. To connect one: add its keys from `config/secrets.md`, set `on: true`, and add its posting steps here in the same shape as the platforms above.
+     2. To connect one: add its keys from `config/secrets.md`, set `enabled: true`, and add its posting steps here in the same shape as the platforms above.
      3. If a scheduling app is used instead (for example Buffer or Ayrshare), set `scheduler_app` in `settings.yaml` and send the post there.
      4. Until then, skip packages for these platforms and leave them in 05 Approved.
 5. Before posting to Instagram, check the account's publishing limit and stop for the day if it has been reached.
 6. Save the platform's post ID, live link and time to the package's `posted` field.
-7. Set `status: "posted"` and move the package to **06 Posted**.
+7. Set `status: "scheduled"` (Facebook) or `"posted"` and move the package to **06 Posted**.
 8. If a post fails:
    1. Try again up to 3 times, waiting longer each time.
    2. If it still fails, set `status: "failed"`, save the error message in `posted`, and leave it in 05 Approved.

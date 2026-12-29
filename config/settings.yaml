@@ -6,9 +6,17 @@ timezone: "America/New_York"
 # Does the brand approve the calendar and posts before they go live? (true / false)
 approval_required: [true]
 
+# Test mode: the agent does everything except send posts to Facebook. The posting step only
+# shows what it would have scheduled. Set to false when you're ready to go live.
+test_mode: true
+
+# Where the post packages live: "repo" (the library/ folder in this repo) or
+# "drive" (the 7 Google Drive folders at the bottom). The agent's code uses "repo".
+storage: "repo"
+
 platforms:
   instagram:
-    on: true
+    enabled: true
     posts_per_week:
       reel: [3]
       carousel: [2]
@@ -16,11 +24,21 @@ platforms:
       story: [3]
     posting_times: ["[09:00]", "[18:00]"]
   facebook:
-    on: true
+    enabled: true
+    # true: also post the Instagram posts on Facebook. false: plan Facebook posts on their own (below).
     share_instagram_posts: true
+    posts_per_week:
+      text: [0]
+      image: [0]
+      carousel: [0]   # several photos in one post
+      video: [0]
     posting_times: ["[12:00]"]
+    # Hand approved posts to Facebook's own scheduler ahead of time, so nothing has to be
+    # running when they go live. Facebook takes posts 10 minutes to 30 days ahead.
+    schedule_with_facebook: true
+    graph_api_version: "v26.0"
   pinterest:
-    on: true
+    enabled: true
     pins_per_week: [7]
     posting_times: ["[20:00]"]
     default_link: "[https://yourwebsite.com]"
@@ -30,19 +48,26 @@ platforms:
       "[Pillar 2]": "[board id]"
       "[Pillar 3]": "[board id]"
 
-  # Plug-in slots: turned off until each one is connected (see skills/posting/SKILL.md)
+  # Plug-in slots: turned off (enabled: false) until each one is connected (see skills/posting/SKILL.md)
   tiktok:
-    on: false
+    enabled: false
     posts_per_week: [0]
     posting_times: []
   youtube:
-    on: false
+    enabled: false
     shorts_per_week: [0]
     posting_times: []
   linkedin:
-    on: false
+    enabled: false
     posts_per_week: [0]
     posting_times: []
+
+# Used only by `python -m agent run` (the Claude API). Claude Code uses its own account settings.
+claude:
+  # "anthropic" (Claude Console API key) or "vertex" (Claude on Google Cloud's Vertex AI)
+  provider: "anthropic"
+  model: "claude-opus-5-6"
+  effort: "medium"
 
 # Optional scheduling app instead of direct posting (for example "buffer" or "ayrshare"). Leave blank to post directly.
 scheduler_app: ""
