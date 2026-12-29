@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Runs the due skills with the Claude API (python -m agent run).
 
 This is the "no Claude Code" way to run the agent, for example on a server or in a

@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Setup check: lists everything still blank, in plain words, and writes SETUP-TODO.md.
 
 A blank is anything still in [brackets] in the brand forms, the settings file or the

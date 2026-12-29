@@ -85,6 +85,9 @@ The template stays yours. Each brand gets its own private copy.
 **First time only, in your template repo:**
 1. Open `my-social-agent` on GitHub, click **Settings**, then **General**.
 2. Tick **Template repository**. (This makes the **Use this template** button appear.)
+3. Put your name on it: open `LICENSE` and `NOTICE`, replace every `[OWNER NAME]` with your legal name or your business's name, and commit. Every copy made after this carries your name, your terms and the template's ID.
+
+**About ownership:** `LICENSE` says the agent is yours, that the brand may use its own copy for its own brand, and that it can't be sold, shared or turned into a product without your written permission. Every code file points to it, and the copy carries a Template ID that shows it came from your template. None of this can stop someone from copying files: it's a written record that the work is yours. What protects you is the brand owner agreeing to these terms in writing, for example in a short agreement you both sign. Private repos are free on GitHub's free plan, so the brand's copy can be private at no cost.
 
 **For each brand:**
 1. Sign in to GitHub as the person who will own the brand's copy (the brand owner's account, so the copy is theirs).
@@ -298,3 +301,6 @@ Use this only if the brand wants it off GitHub Actions. On Google Cloud the skil
 | "waiting, the image files aren't in the package yet" | The picture wasn't made | The next run's media skills make it; if it keeps happening, check the run's log |
 | The daily run fails at "Run today's skills" | The Claude token or the Claude GitHub App isn't set up | Part 5 |
 | "Approving is done by a person" | Something tried to approve during the daily run | Approve with the Approve posts workflow |
+
+---
+© 2026, owner named in `LICENSE`. All rights reserved. Not for resale. See `LICENSE` and `NOTICE`.

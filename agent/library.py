@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """The content library: one folder per stage, one folder per post package.
 
 library/

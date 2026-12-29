@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Where everything lives in the repo."""
 from pathlib import Path
 

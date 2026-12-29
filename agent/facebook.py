@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Facebook Page posting and scheduling through Meta's Graph API.
 
 Scheduling uses Facebook's own scheduler: the post is sent with published=false and a

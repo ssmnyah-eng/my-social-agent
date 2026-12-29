@@ -46,3 +46,11 @@ def test_pillar_mix_must_add_to_100(repo):
     p.write_text(p.read_text().replace("- Pillar 1: 40%", "- Pillar 1: 50%"))
     r = check.run_check(repo, env={})
     assert any("adds up to 110%" in x for x in r.problems)
+
+
+def test_license_and_notice_carry_the_same_template_id():
+    import agent
+    from conftest import REPO
+    tid = agent.TEMPLATE_ID
+    assert tid.startswith("MSA-")
+    assert tid in (REPO / "LICENSE").read_text() and tid in (REPO / "NOTICE").read_text()

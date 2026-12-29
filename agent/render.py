@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Turns an HTML slide (from the skills' templates) into a JPG or PNG with Playwright.
 
 Install once:  pip install playwright && python -m playwright install chromium

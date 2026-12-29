@@ -69,3 +69,6 @@ These are the `library/` folders in the repo (or Google Drive folders if `storag
 
 ## Keys and secrets
 API keys are stored in **GitHub → Settings → Secrets and variables → Actions**. They are never saved in this repo.
+
+---
+© 2026, owner named in `LICENSE`. All rights reserved. Not for resale. See `LICENSE` and `NOTICE`.

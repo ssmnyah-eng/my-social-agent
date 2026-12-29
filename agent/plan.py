@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Decides which skills are due today, in order, and why.
 
 Both ways of running the agent use this list:

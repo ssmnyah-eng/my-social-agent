@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Command line for the agent. Run `python -m agent help` for the list."""
 from __future__ import annotations
 

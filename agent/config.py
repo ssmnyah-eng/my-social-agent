@@ -1,3 +1,4 @@
+# Copyright (c) 2026, owner named in LICENSE. All rights reserved. Not for resale. See LICENSE and NOTICE.
 """Reads settings.yaml and brand-kit.yaml.
 
 The forms use [brackets] to mark values that still need filling in or confirming.
