@@ -11,6 +11,7 @@ Do these in order every time you're asked to run the agent (the daily workflow a
    1. Run its agent from `.claude/agents/<skill>.md` (or follow `skills/<skill>/SKILL.md` yourself).
    2. Run the skill's checklist.
    3. Run `python -m agent mark-ran <skill>`.
+   When a media skill says to turn a slide into an image, fill in the HTML template, save it in the package folder, and run `python -m agent render <slide.html> <slide-01.jpg>`.
 4. For the `posting` step (`runs_with: code`), do nothing yourself. The workflow runs `python -m agent post` after you. Never post, schedule or call Facebook any other way.
 5. Write a short summary to `library/07-reports/run_YYYY-MM-DD.md`: what ran, what was made, what's waiting for a person, and anything that failed.
 

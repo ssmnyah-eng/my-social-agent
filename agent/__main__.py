@@ -22,6 +22,7 @@ HELP = """Commands (run from the repo's top folder):
   python -m agent review-sheet       Write library/04-review/REVIEW.md: every post waiting for a yes
   python -m agent facebook-test      Check that the Facebook keys work (shows the Page's name)
   python -m agent facebook-token     Turn a short Graph API Explorer token into a Page token that doesn't expire
+  python -m agent render SLIDE.html OUT.jpg [W H]  Turn a filled-in HTML slide into an image (default 1080 x 1350)
   python -m agent mark-ran SKILL     Record that a skill finished (Claude Code does this after each skill)
 """
 
@@ -107,6 +108,8 @@ def main(argv=None) -> int:
     sub.add_parser("facebook-test")
     sub.add_parser("facebook-token")
     mr = sub.add_parser("mark-ran"); mr.add_argument("skill")
+    rd = sub.add_parser("render"); rd.add_argument("html"); rd.add_argument("out")
+    rd.add_argument("size", nargs="*", type=int)
     a = ap.parse_args(argv)
 
     library.ensure_library()
@@ -134,6 +137,15 @@ def main(argv=None) -> int:
         return cmd_facebook_test(a)
     if a.cmd == "facebook-token":
         return cmd_facebook_token(a)
+    if a.cmd == "render":
+        from pathlib import Path
+        from .render import html_to_image
+        w, h = (a.size + [1080, 1350])[:2] if len(a.size) != 1 else (a.size[0], 1350)
+        out = Path(a.out).resolve()
+        if paths.LIBRARY.resolve() not in out.parents:
+            print("Images go inside a package folder in library/."); return 1
+        html_to_image(Path(a.html), out, w, h)
+        print(f"Saved {out.relative_to(paths.ROOT)}"); return 0
     if a.cmd == "mark-ran":
         if a.skill not in planner.ORDER:
             print("Unknown skill. One of: " + ", ".join(planner.ORDER)); return 1
