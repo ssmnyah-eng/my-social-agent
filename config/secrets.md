@@ -24,6 +24,9 @@ Step-by-step for each one: `docs/START-HERE.md`, Parts 4 and 5. `python -m agent
 | `PINTEREST_ACCESS_TOKEN` | Pinterest posting | developers.pinterest.com → My apps |
 | `PEXELS_API_KEY` | Free stock photos and footage | pexels.com/api |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Reading and saving files in the brand's Drive folders | Google Cloud Console → IAM → Service accounts → Keys (share the brand's Drive folders with the service account's email) |
+| `GOOGLE_CLIENT_ID` | The weekly review copy in Google Drive (optional) | Google Cloud Console → Google Auth Platform → Clients (docs/START-HERE.md, Part 8) |
+| `GOOGLE_CLIENT_SECRET` | Same as above | Same client |
+| `GOOGLE_REFRESH_TOKEN` | Same as above: the owner's one-time Google sign-in | Run `python -m agent drive-token` on your own computer |
 | `MEDIA_STORAGE_KEY` | Uploading media to the public storage the platforms download from | Your storage provider |
 
 ## Plug-in slots (add when connected)

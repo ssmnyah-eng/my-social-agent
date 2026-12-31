@@ -1,0 +1,32 @@
+# Copies the posts waiting for review to Google Drive once a week
+# (settings: review_copy → google_drive). Does nothing while that's off.
+# 14:00 UTC on Mondays = 9 AM Monday in New York in winter (10 AM in summer).
+name: Weekly review copy (Google Drive)
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-agent
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install PyYAML requests
+      - name: Copy this week's review posts to Drive
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: python -m agent drive-review

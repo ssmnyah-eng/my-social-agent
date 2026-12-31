@@ -207,6 +207,19 @@ def run_check(root: Path | None = None, env: dict | None = None) -> Report:
             if name not in seen and not env.get(name):
                 seen.add(name)
                 r.missing_secrets.append((name, why))
+    # The weekly Drive copy, when it's turned on.
+    from .drive import SECRETS as DRIVE_SECRETS, DriveError, drive_settings
+    try:
+        ds = drive_settings(s)
+    except DriveError as e:
+        r.problems.append(f"review_copy → google_drive → folder_id in config/settings.yaml: {e}")
+    else:
+        if ds.enabled:
+            for name in DRIVE_SECRETS:
+                if name not in seen and not env.get(name):
+                    seen.add(name)
+                    r.missing_secrets.append((name, "one of the 3 Google keys for the weekly Drive copy "
+                                                    "(`python -m agent drive-token` makes them)"))
     return r
 
 

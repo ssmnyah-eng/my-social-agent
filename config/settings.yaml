@@ -68,6 +68,20 @@ platforms:
     posts_per_week: [0]
     posting_times: []
 
+# A copy of the posts waiting for review, put in Google Drive once a week
+# (.github/workflows/drive-review.yml). Each week gets a dated folder with a Google Doc of the
+# captions and the post pictures. Setup: docs/START-HERE.md, Part 8.
+review_copy:
+  google_drive:
+    enabled: false
+    # Leave folder_id blank: the first run makes a folder with the name below in the Drive of the
+    # Google account that signed in, and uses it every week after. The agent can only reach folders
+    # it made itself, so don't put a folder a person made here. A Drive "project" link won't work
+    # either (a project lists sources for Gemini, it isn't a folder); add the agent's folder to the
+    # project instead.
+    folder_id: ""
+    folder_name: "Social agent weekly review"
+
 # Used only by `python -m agent run` (the Claude API). Claude Code uses its own account settings.
 claude:
   # "anthropic" (Claude Console API key) or "vertex" (Claude on Google Cloud's Vertex AI)

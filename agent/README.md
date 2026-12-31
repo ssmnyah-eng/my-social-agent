@@ -13,6 +13,7 @@ intake → audience-voice → research → planning → scripts → video / caro
 | `facebook.py` | Talks to Meta's Graph API: text, link, photo, multi-photo and video posts, scheduled ahead |
 | `library.py` | Reads and moves post packages between the `library/` folders, and handles approvals |
 | `render.py` | Turns HTML slides into images (needs Playwright) |
+| `drive.py` | The optional weekly copy of review posts in Google Drive (its own folder, `drive.file` permission only) |
 | `config.py`, `paths.py` | Read the settings and know where everything is |
 
 Two ways to run the skills:

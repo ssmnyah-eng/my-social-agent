@@ -264,6 +264,49 @@ The daily run uses **Claude Code**, signed in with the brand owner's Claude acco
 8. **Daily summaries** of what ran are in `library/07-reports/run_YYYY-MM-DD.md`.
 9. To turn approval off so posts go out without a person's yes, set `approval_required: false` in `config/settings.yaml`. Only do this once you trust what it makes.
 
+### Optional: a weekly copy in Google Drive
+
+Every Monday morning, this puts the posts waiting for review into the brand owner's Google Drive: a folder named `Review YYYY-MM-DD` with a Google Doc of the captions and details, plus the post pictures. Approving still happens on GitHub (step 5 above); notes left in Drive don't reach the agent.
+
+The agent asks Google only for permission to see and change the files and folders it makes itself, nothing else in the Drive. So the first run makes its own folder, **Social agent weekly review**, in **My Drive**, and uses it every week after. You can move that folder anywhere in the Drive.
+
+A Google Drive **project** link (`drive.google.com/drive/project/...`) can't be used as the folder: a project is a list of sources for Gemini, not a folder, and nothing can be uploaded into one. Once the agent's folder exists, add it to the project as a source (step 6 below).
+
+Do these steps signed in to the Google account whose Drive gets the copy (the brand owner's).
+
+1. **Make a Google Cloud project.**
+   1. Go to console.cloud.google.com.
+   2. Click the project picker at the top, then **New project**.
+   3. Name it (for example, Social agent) and click **Create**. Make sure it's the selected project at the top.
+2. **Turn on the Drive API.**
+   1. Menu → **APIs & Services** → **Library**.
+   2. Search for **Google Drive API**, open it and click **Enable**.
+3. **Set up the sign-in screen.**
+   1. Menu → **APIs & Services** → **OAuth consent screen** (this opens **Google Auth Platform**), then **Get started**.
+   2. **App name:** Social agent. **User support email:** the owner's email. Click **Next**.
+   3. **Audience:** **External**. Click **Next**.
+   4. **Contact information:** the owner's email. Click **Next**, agree to the policy, and click **Create**.
+   5. Open **Data Access** → **Add or remove scopes**. Tick the one ending in `/auth/drive.file` (search for `drive.file` if it isn't shown). Click **Update**, then **Save**.
+   6. Open **Audience** → under **Publishing status**, click **Publish app**, then **Confirm**. Leaving it in Testing makes the sign-in stop working after 7 days.
+4. **Make the app's keys.**
+   1. Open **Clients** → **Create client**.
+   2. **Application type:** **Desktop app**. **Name:** Social agent. Click **Create**.
+   3. Copy the **Client ID** and **Client secret** somewhere private for the next step. Don't put them in the repo.
+5. **Sign in once and get the third key** (on your own computer, with Python 3 installed):
+   1. On the brand's copy on GitHub: **Code** → **Download ZIP**, then unzip it.
+   2. Open a terminal in the unzipped folder.
+   3. Run `pip install PyYAML requests google-auth-oauthlib`.
+   4. Run `python -m agent drive-token`.
+   5. Paste the Client ID, then the Client secret (it stays hidden as you paste).
+   6. A browser opens. Sign in with the owner's Google account.
+   7. If Google says it hasn't verified the app, click **Advanced**, then **Go to Social agent**. It's the owner's own app, so this is expected.
+   8. Click **Continue** or **Allow**.
+   9. The terminal shows three values: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`.
+6. **Save the three keys** in the brand's copy: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, once for each, with the exact names above. Then close the terminal. Never paste them into a file.
+7. **Turn it on.** In `config/settings.yaml`, under `review_copy:` → `google_drive:`, set `enabled: true`. Leave `folder_id` blank. Commit.
+8. **Run it once by hand:** **Actions** → **Weekly review copy (Google Drive)** → **Run workflow**. Open the run: the log shows the new folder's link and the review page's link.
+9. **Optional, to see it in a Drive project:** open the project in Drive, add sources, and pick the **Social agent weekly review** folder.
+
 ---
 
 ## Part 9: Run it on Google Cloud instead
@@ -298,6 +341,10 @@ Use this only if the brand wants it off GitHub Actions. On Google Cloud the skil
 |---|---|---|
 | "the brand forms still have N blanks" | Nothing gets made until the brand is set up | Work through `SETUP-TODO.md` (Part 3) |
 | "FACEBOOK_PAGE_ID and META_PAGE_ACCESS_TOKEN must both be set" | The Facebook secrets are missing | Part 4, "Save them as GitHub Secrets" |
+| "Skipped the Drive copy: ... not set" | The Google keys for the weekly Drive copy are missing | Part 8, "Optional: a weekly copy in Google Drive", steps 5 and 6 |
+| "Google didn't accept the saved sign-in" | The Drive sign-in was taken back, or the app was left in Testing | Check step 3.6 in Part 8, then run `python -m agent drive-token` again and replace `GOOGLE_REFRESH_TOKEN` |
+| "That's a Google Drive project link, not a folder link" | `folder_id` holds a project link | Leave `folder_id` blank in `config/settings.yaml` |
+| "Google Drive said 404" | `folder_id` points to a folder the agent didn't make | Leave `folder_id` blank |
 | "The Page access token is expired or wrong" | The token stopped working | Part 4, "Get the Page token" again, then update the secret |
 | "The token is missing a permission" | A permission wasn't ticked | Part 4, step 4 of "Get the Page token": add the permissions and make a new token |
 | "sent back to 04-review (needs a fresh approval)" | The post changed after it was approved | Read it in `REVIEW.md` and approve it again |

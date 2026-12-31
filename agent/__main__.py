@@ -22,6 +22,8 @@ HELP = """Commands (run from the repo's top folder):
   python -m agent approve --all      Approve every post waiting in library/04-review
   python -m agent status             Count what's in each library folder
   python -m agent review-sheet       Write library/04-review/REVIEW.md: every post waiting for a yes
+  python -m agent drive-review       Copy the posts waiting for review to Google Drive (the weekly copy)
+  python -m agent drive-token        Sign in to Google once and get the 3 keys for the weekly Drive copy
   python -m agent facebook-test      Check that the Facebook keys work (shows the Page's name)
   python -m agent facebook-token     Turn a short Graph API Explorer token into a Page token that doesn't expire
   python -m agent render SLIDE.html OUT.jpg [W H]  Turn a filled-in HTML slide into an image (default 1080 x 1350)
@@ -108,6 +110,8 @@ def main(argv=None) -> int:
     apv.add_argument("--by", default=os.environ.get("APPROVER", ""))
     sub.add_parser("status")
     sub.add_parser("review-sheet")
+    sub.add_parser("drive-review")
+    sub.add_parser("drive-token")
     sub.add_parser("facebook-test")
     sub.add_parser("facebook-token")
     mr = sub.add_parser("mark-ran"); mr.add_argument("skill")
@@ -138,6 +142,17 @@ def main(argv=None) -> int:
         return cmd_approve(a)
     if a.cmd == "review-sheet":
         print(f"Wrote {library.write_review_sheet().relative_to(paths.ROOT)}"); return 0
+    if a.cmd == "drive-review":
+        from .drive import DriveError, copy_review
+        try:
+            for line in copy_review():
+                print(line)
+        except DriveError as e:
+            print(f"Drive copy failed: {e}"); return 1
+        return 0
+    if a.cmd == "drive-token":
+        from .drive import make_token
+        return make_token()
     if a.cmd == "status":
         return cmd_status(a)
     if a.cmd == "facebook-test":
