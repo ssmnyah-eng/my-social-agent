@@ -220,6 +220,10 @@ def run_check(root: Path | None = None, env: dict | None = None) -> Report:
                     seen.add(name)
                     r.missing_secrets.append((name, "one of the 3 Google keys for the weekly Drive copy "
                                                     "(`python -m agent drive-token` makes them)"))
+    pex = s.get("photos.pexels.enabled", False)
+    if (pex is True or str(pex).strip().lower() == "true") and "PEXELS_API_KEY" not in seen and not env.get("PEXELS_API_KEY"):
+        seen.add("PEXELS_API_KEY")
+        r.missing_secrets.append(("PEXELS_API_KEY", "the free Pexels key the agent uses to find stock photos"))
     return r
 
 

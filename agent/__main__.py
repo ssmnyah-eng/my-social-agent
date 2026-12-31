@@ -22,6 +22,9 @@ HELP = """Commands (run from the repo's top folder):
   python -m agent approve --all      Approve every post waiting in library/04-review
   python -m agent status             Count what's in each library folder
   python -m agent review-sheet       Write library/04-review/REVIEW.md: every post waiting for a yes
+  python -m agent photo ID "work truck"  Get a fresh Pexels photo for a post (saved as photo.jpg)
+  python -m agent graphic ID         Make a post's image from its template (brand/templates/) and its words
+  python -m agent templates          List the templates and whether each one is ready
   python -m agent drive-review       Copy the posts waiting for review to Google Drive (the weekly copy)
   python -m agent drive-token        Sign in to Google once and get the 3 keys for the weekly Drive copy
   python -m agent facebook-test      Check that the Facebook keys work (shows the Page's name)
@@ -110,6 +113,9 @@ def main(argv=None) -> int:
     apv.add_argument("--by", default=os.environ.get("APPROVER", ""))
     sub.add_parser("status")
     sub.add_parser("review-sheet")
+    ph = sub.add_parser("photo"); ph.add_argument("id"); ph.add_argument("search")
+    gr = sub.add_parser("graphic"); gr.add_argument("id"); gr.add_argument("--out", default="image-01.jpg")
+    sub.add_parser("templates")
     sub.add_parser("drive-review")
     sub.add_parser("drive-token")
     sub.add_parser("facebook-test")
@@ -142,6 +148,33 @@ def main(argv=None) -> int:
         return cmd_approve(a)
     if a.cmd == "review-sheet":
         print(f"Wrote {library.write_review_sheet().relative_to(paths.ROOT)}"); return 0
+    if a.cmd == "photo":
+        from .pexels import PexelsError, find_photo
+        try:
+            print(find_photo(a.id, a.search))
+        except PexelsError as e:
+            print(f"Photo search failed: {e}"); return 1
+        return 0
+    if a.cmd == "graphic":
+        from .pexels import PexelsError
+        from .templates import TemplateError, make_graphic
+        try:
+            for line in make_graphic(a.id, out_name=a.out):
+                print(line)
+        except (TemplateError, PexelsError) as e:
+            print(f"Graphic failed: {e}"); return 1
+        return 0
+    if a.cmd == "templates":
+        from .templates import FOLDER, load
+        ts = load()
+        if not ts:
+            print(f"No templates listed in {FOLDER}/templates.yaml yet.")
+        for t in ts:
+            here = (paths.ROOT / FOLDER / t["file"]).is_file()
+            state = "ready" if t.get("ready") is True and here else ("image missing" if not here else "not ready yet")
+            print(f"  {t['file']}: {state}, text: {', '.join((t.get('text') or {}).keys())}"
+                  + (", has a photo spot" if t.get("photo") else ""))
+        return 0
     if a.cmd == "drive-review":
         from .drive import DriveError, copy_review
         try:

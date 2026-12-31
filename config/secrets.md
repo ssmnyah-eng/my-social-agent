@@ -22,7 +22,7 @@ Step-by-step for each one: `docs/START-HERE.md`, Parts 4 and 5. `python -m agent
 | `FACEBOOK_PAGE_ID` | Which Facebook Page to post to | Page → About → Page transparency, or Graph API Explorer |
 | `INSTAGRAM_BUSINESS_ACCOUNT_ID` | Which Instagram account to post to (must be a Business or Creator account linked to the Page) | Graph API Explorer → `me/accounts?fields=instagram_business_account` |
 | `PINTEREST_ACCESS_TOKEN` | Pinterest posting | developers.pinterest.com → My apps |
-| `PEXELS_API_KEY` | Free stock photos and footage | pexels.com/api |
+| `PEXELS_API_KEY` | Free stock photos for templates with a photo spot (`python -m agent photo`) | pexels.com/api (docs/START-HERE.md, Part 3) |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Reading and saving files in the brand's Drive folders | Google Cloud Console → IAM → Service accounts → Keys (share the brand's Drive folders with the service account's email) |
 | `GOOGLE_CLIENT_ID` | The weekly review copy in Google Drive (optional) | Google Cloud Console → Google Auth Platform → Clients (docs/START-HERE.md, Part 8) |
 | `GOOGLE_CLIENT_SECRET` | Same as above | Same client |

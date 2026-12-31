@@ -68,6 +68,18 @@ platforms:
     posts_per_week: [0]
     posting_times: []
 
+# Stock photos. With Pexels on, the agent searches Pexels (free, needs the PEXELS_API_KEY secret)
+# for templates that have a photo spot, skips photos the brand already used, and credits the
+# photographer on the review sheet.
+photos:
+  pexels:
+    enabled: false
+    orientation: "portrait"   # portrait, landscape or square
+    # Searches that fit the brand. The skills start from these and add the post's topic.
+    suggested_searches: []
+  # true: use the brand's own photos in brand/assets/ first when one fits. false: stock only.
+  brand_photos_first: true
+
 # A copy of the posts waiting for review, put in Google Drive once a week
 # (.github/workflows/drive-review.yml). Each week gets a dated folder with a Google Doc of the
 # captions and the post pictures. Setup: docs/START-HERE.md, Part 8.

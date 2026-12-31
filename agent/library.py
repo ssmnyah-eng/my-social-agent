@@ -163,6 +163,10 @@ def write_review_sheet(root: Path | None = None) -> Path:
                 lines.append(f"![{name}]({p.folder.name}/{name})")
             elif name:
                 lines.append(f"- Video: [{name}]({p.folder.name}/{name})")
+        for c in d.get("credits") or []:
+            if isinstance(c, dict) and c.get("source") == "pexels":
+                lines.append(f"- Photo by [{c.get('photographer') or 'unknown'}]({c.get('page') or 'https://www.pexels.com'}) "
+                             "on [Pexels](https://www.pexels.com)")
         lines.append("")
     f = paths.stage_dir("review", root) / "REVIEW.md"
     f.parent.mkdir(parents=True, exist_ok=True)

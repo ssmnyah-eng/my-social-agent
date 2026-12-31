@@ -92,6 +92,15 @@ class Sandbox:
         return f"Saved {dest.relative_to(self.root).as_posix()}"
 
 
+    def find_photo(self, package_id: str, search: str) -> str:
+        from .pexels import find_photo
+        return find_photo(package_id, search, root=self.root)
+
+    def make_graphic(self, package_id: str) -> str:
+        from .templates import make_graphic
+        return "\n".join(make_graphic(package_id, root=self.root))
+
+
 TOOLS = [
     {"name": "list_files", "description": "List a folder in the repo (brand, config, skills or library).",
      "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
@@ -110,6 +119,14 @@ TOOLS = [
      "input_schema": {"type": "object", "properties": {"html_path": {"type": "string"}, "image_path": {"type": "string"},
                       "width": {"type": "string"}, "height": {"type": "string"}},
                       "required": ["html_path", "image_path"]}},
+    {"name": "find_photo", "description": "Get a fresh Pexels stock photo for a package (saved as photo.jpg, "
+     "credited in post.json). Search with a few plain words, like \"work truck\".",
+     "input_schema": {"type": "object", "properties": {"package_id": {"type": "string"}, "search": {"type": "string"}},
+                      "required": ["package_id", "search"]}},
+    {"name": "make_graphic", "description": "Make a package's image from its post.json graphic field "
+     "(template name, text for each box, photo_search). Saves image-01.jpg and adds it to media.",
+     "input_schema": {"type": "object", "properties": {"package_id": {"type": "string"}},
+                      "required": ["package_id"]}},
 ]
 
 

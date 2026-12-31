@@ -18,7 +18,8 @@ Turn a static post's text into one finished 1080 × 1350 image that stops the sc
 ## 3. Tools
 - HTML template
 - Playwright (turns the page into an image)
-- Pexels API (optional background photos)
+- Pexels API (optional photos, through `python -m agent photo`)
+- The brand's own templates in `brand/templates/` (through `python -m agent graphic`)
 - Google Drive (read and save)
 
 ## 4. Steps
@@ -30,19 +31,24 @@ Turn a static post's text into one finished 1080 × 1350 image that stops the sc
    - **stat**: one big number, one line explaining it, source in small text
    - **offer**: offer name, price or deal, call to action
    - **testimonial**: customer's words, first name or initials only, star rating
-4. Load `templates/static.html` and fill in the brand colors, fonts and logo.
-5. Background.
-   1. Use a real brand photo first if one fits.
-   2. If not, use a brand color or a Pexels photo in the style from `visuals.md`.
+4. If the brand has its own templates (`python -m agent templates` shows at least one ready):
+   1. Pick the template whose file name fits the post, for example "whiteboard money math" for a pricing post.
+   2. Fill in `graphic` in post.json (see `skills/README.md`): the words for each of the template's text boxes, kept short enough for the box, and `photo_search` if the template has a photo spot.
+   3. Run `python -m agent graphic ID`. If it says words are too long for a box, cut them and run it again.
+   4. Skip steps 5 to 10 and go to step 11.
+5. Otherwise load `templates/static.html` and fill in the brand colors, fonts and logo.
+6. Background.
+   1. If `photos.brand_photos_first` is true in `config/settings.yaml`, use a brand photo from `brand/assets/` first if one fits.
+   2. If not, use a brand color, or a Pexels photo in the style from `visuals.md`: run `python -m agent photo ID "a few plain words"` (start from `photos.pexels.suggested_searches`).
    3. Put a dark or light layer over photos so the text is easy to read.
-6. Text.
+7. Text.
    1. Main text no more than 12 words.
    2. Main text large enough to read on a phone without tapping (at least 64 pixels).
    3. At least 80 pixels from every edge.
-7. Put the logo where `visuals.md` says.
-8. If a photo from Pexels is used, save its ID and creator to `credits`.
-9. Save the image as `image-01.jpg` (1080 × 1350) and add it to `media`.
-10. Leave the package in 03 Drafts with `status: "draft"` for quality-check.
+8. Put the logo where `visuals.md` says.
+9. The photo command saves the photo's credit in `credits` by itself.
+10. Save the image as `image-01.jpg` (1080 × 1350) and add it to `media`.
+11. Leave the package in 03 Drafts with `status: "draft"` for quality-check.
 
 ## 5. Examples
 Put one finished image of each layout in `examples/` with a note on why it works.
@@ -57,3 +63,4 @@ Put one finished image of each layout in `examples/` with a note on why it works
 - [ ] Testimonials use real customer words with first name or initials only.
 - [ ] Stats show their source.
 - [ ] Any Pexels photo is in `credits`.
+- [ ] A stock photo of a person is never paired with a quote or a review, as if that person said it or used the product.

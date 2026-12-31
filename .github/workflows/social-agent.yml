@@ -42,6 +42,7 @@ jobs:
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
           python -m agent check || true
           python -m agent plan
@@ -50,6 +51,8 @@ jobs:
       - name: Run today's skills (Claude Code, on the Claude account's plan)
         if: ${{ github.event_name == 'schedule' || inputs.engine == 'claude-code' }}
         uses: anthropics/claude-code-action@v1
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}   # for `python -m agent photo` and `graphic`
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: >-
@@ -64,6 +67,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.engine == 'claude-api' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python -m agent run
 
       - name: Schedule approved posts on Facebook

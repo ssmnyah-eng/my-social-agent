@@ -179,6 +179,10 @@ def review_doc_html(packages: list[library.Package], skipped: dict[str, list[str
         if names:
             out.append("<p><b>Pictures and video, in this week's folder:</b> "
                        + ", ".join(e(f"{p.folder.name} - {n}") for n in names) + "</p>")
+        for c in d.get("credits") or []:
+            if isinstance(c, dict) and c.get("source") == "pexels":
+                out.append(f"<p>Photo by {e(str(c.get('photographer') or 'unknown'))} on Pexels: "
+                           f"{e(str(c.get('page') or 'https://www.pexels.com'))}</p>")
         if skipped.get(p.id):
             out.append("<p><b>Too big to copy, see GitHub:</b> " + ", ".join(e(n) for n in skipped[p.id]) + "</p>")
     out.append("</body></html>")

@@ -135,6 +135,42 @@ Note: if the template repo is public, anyone with the link can read your skills 
 3. On the next run, the intake skill fills in the brand forms from the answers and lists anything it couldn't fill in `library/01-research/intake-gaps.md`.
 4. Read what it wrote in `brand/` and fix anything that's off.
 
+### Optional: the brand's own post templates
+
+Templates are background images with no words on them (a whiteboard, lined paper, a text message screen). The agent picks one by its file name, adds the words, and saves the finished post image. All of them go in one folder: `brand/templates/` in the brand's copy.
+
+The agent can't open a Canva or Google Drive folder link by itself: reading Canva would need its own Canva app connection, and its Drive permission only covers files it made. So each template goes into the repo as an image.
+
+1. **Make each template in Canva** with no words in the spot where the post's words go. Keep doodles (arrows, circles) at the edges, since the agent places words but doesn't draw.
+2. **Download it as a picture:** in Canva, **Share** → **Download** → **File type: PNG** → **Download**.
+3. **Name the file for the kind of post it's for**, for example `whiteboard money math.png` or `lined paper tips.png`.
+4. **Upload it:** in the brand's copy on GitHub, open the `brand/templates` folder → **Add file** → **Upload files** → drag the pictures in → **Commit changes**.
+5. **Say where the words go:** open `brand/templates/templates.yaml` (pencil icon). For each template:
+   1. `file:` is the exact file name.
+   2. Under `text:`, each piece of text gets a `box:` of four numbers: left, top, width, height, in pixels from the picture's top-left corner. In Canva, click an element, then **Position**: the **Arrange** tab shows its width (W), height (H), X and Y. The template size in `size:` must match the Canva design size.
+   3. Set the font, `size` and spacing. Any Google Font works by its name. Any other font (like Linotype Feltpen) needs its file in `brand/assets/fonts/`, named in `font_file:`, and only if the brand is allowed to use it.
+   4. For lined paper, set `line_height_px:` to the space between two lines, so the words sit on the lines.
+   5. If the template has a spot for a stock photo, add `photo: {box: [left, top, width, height]}`.
+   6. Set `ready: true`, then **Commit changes**.
+6. Run `python -m agent templates` (or check the next daily run's log) to see which templates are ready.
+
+`templates.yaml` already has three filled in to start from: whiteboard money math, lined paper tips, and a two-person text message (its bubbles are already marked; the bubbles don't stretch, so each message stays about one line).
+
+### Optional: stock photos from Pexels
+
+With this on, the agent searches Pexels (free) for photos by topic, like "contractor on a job site" or "work truck", for templates with a photo spot. It skips photos the brand already used and puts the photographer's credit on the review page.
+
+1. Go to pexels.com and click **Join**. Sign up with the brand owner's email.
+2. Go to pexels.com/api and ask for a key. Fill in the short form it shows (what it's for: the brand's social media posts). The key shows right away.
+3. Copy the key and save it in the brand's copy: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, name `PEXELS_API_KEY`. Never paste it into a file.
+4. In `config/settings.yaml`, under `photos:` → `pexels:`:
+   1. Set `enabled: true`.
+   2. Under `suggested_searches:`, list searches that fit the brand, like `["contractor on a job site", "work truck", "tools on a workbench", "man on the phone in a truck"]`.
+5. For stock photos only, set `brand_photos_first: false`.
+6. Commit.
+
+Stock photos of people are never paired with a quote or a review, as if that person said it.
+
 ---
 
 ## Part 4: Connect the Facebook Page

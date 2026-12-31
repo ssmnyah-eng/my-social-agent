@@ -1,0 +1,51 @@
+# The brand's post templates. Every template image goes in THIS folder (brand/templates/),
+# named for the kind of post it's for, for example "whiteboard money math.png". The images have
+# no words on them: the agent picks a template by its file name and adds the words.
+#
+# For each template, say where each piece of text goes: box is [left, top, width, height] in
+# pixels from the image's top-left corner. Leave about 20 px of space inside any shape the words
+# sit in. If words don't fit, the agent shrinks them down to min_size; past that, it flags the post.
+#
+# Fonts: any Google Font works by its name (Inter, Nunito Sans...). Any other font needs its file
+# in the brand folder, given as font_file (for example assets/fonts/feltpen.ttf), and only if the brand is
+# allowed to use it.
+#
+# photo: a spot for a stock photo from Pexels, as {box: [left, top, width, height]}. The photo is
+# placed on top of the template, cropped to fill its box. If the template image has a see-through
+# hole for the photo instead (a PNG with a clear area), add photo_under_template: true.
+# Leave photo out if the template has no photo.
+#
+# A template is only used once ready is true and its image is in this folder.
+
+templates:
+  # Money math posts (pricing jobs for profit). Set the boxes once the image is here.
+  - file: "whiteboard money math.png"
+    ready: false
+    size: [1080, 1350]
+    text:
+      title: {box: null, font: "Inter", weight: 700, size: 95, line_height: 0.9, color: "#111111"}
+      body: {box: null, font: "Nunito Sans", weight: 400, size: 44, line_height: 1.3, color: "#111111"}
+
+  # Checklist and tips posts on lined notebook paper. The agent doesn't see the paper's lines,
+  # so set line_height_px to the space between two lines (in pixels) and start the box on a line.
+  - file: "lined paper tips.png"
+    ready: false
+    size: [1080, 1350]
+    text:
+      title: {box: null, font: "Linotype Feltpen", font_file: null, weight: 700, size: 64,
+              line_height_px: null, color: "#111111", valign: "top"}
+      body: {box: null, font: "Linotype Feltpen", font_file: null, weight: 400, size: 48,
+             line_height_px: null, color: "#111111", valign: "top"}
+
+  # Two people texting. Boxes are already set from the template image (1080 x 1080).
+  # The bubbles don't stretch, so keep each message to about one line.
+  - file: "text message conversation.png"
+    ready: false   # set to true once the image is in this folder
+    size: [1080, 1080]
+    text:
+      first:  {box: [128, 297, 531, 88], font: "Inter", weight: 500, size: 40, min_size: 28,
+               line_height: 1.15, color: "#111111"}      # gray bubble, left
+      reply_short: {box: [805, 541, 146, 80], font: "Inter", weight: 500, size: 34, min_size: 22,
+               line_height: 1.1, color: "#FFFFFF", align: "center"}   # blue bubble, right, 1 to 3 words
+      reply_long:  {box: [455, 702, 496, 80], font: "Inter", weight: 500, size: 38, min_size: 26,
+               line_height: 1.1, color: "#FFFFFF"}      # blue bubble, right, one line

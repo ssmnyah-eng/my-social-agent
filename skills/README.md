@@ -59,6 +59,14 @@ Every post is one folder named `YYYY-MM-DD_platform_format_short-title` with:
 
 Only the fields that fit the format get filled in.
 
+**Graphics from the brand's templates:** when `brand/templates/` has a ready template for the post, a media skill fills in `graphic` instead of drawing the image itself, then runs `python -m agent graphic ID`:
+
+```json
+"graphic": {"template": "whiteboard money math", "text": {"title": "...", "body": "..."}, "photo_search": "work truck"}
+```
+
+`template` is the template's file name (or enough of it to pick it). `text` has one entry for each text box the template lists in `brand/templates/templates.yaml`. `photo_search` is only needed when the template has a photo spot: a few plain words for Pexels. The code saves `image-01.jpg`, adds it to `media`, and puts the photo's credit in `credits`. `python -m agent templates` lists the templates that are ready.
+
 **Facebook formats:** `text` (words only, with an optional `link`), `image` (one picture), `carousel` (several pictures in one post), `video`/`reel` (one video). `media` lists the file names inside the package folder, in order, for example `["slide-01.jpg", "slide-02.jpg"]`. `scheduled_time` is an ISO time with the time zone, for example `2027-01-06T12:00:00-05:00`; if it's blank, the posting code uses `planned_date` and the first Facebook posting time in `settings.yaml`.
 
 **Approval:** the `approval` field is written only by `python -m agent approve` (or the Approve posts workflow). It holds a fingerprint of the post, so a post that changes after it was approved has to be approved again.
