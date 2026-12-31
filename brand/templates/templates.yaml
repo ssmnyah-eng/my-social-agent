@@ -16,6 +16,9 @@
 # Leave photo out if the template has no photo.
 #
 # highlight: a color drawn behind a box's words, sized to them, like a highlighter.
+# bubble: for chat bubbles. Give the bubble's outer box, its color and the page color, and the
+# agent covers the drawn bubble and draws it again sized to the words, so a short message gets a
+# short bubble: bubble: {box: [left, top, width, height], color: "#E0E1E6", page_color: "#FFFFFF", radius: 22}
 # cover: plain rectangles painted over the template, [left, top, width, height] and a color, to
 # hide sample words that are still in the picture.
 #

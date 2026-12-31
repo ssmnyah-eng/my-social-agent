@@ -110,7 +110,7 @@ def build_html(template: dict, texts: dict, root: Path, photo: Path | None = Non
     if (root / FOLDER).resolve() not in bg.parents or not bg.is_file():
         raise TemplateError(f"brand/templates/{template['file']} is missing.")
     w, h = (template.get("size") or [1080, 1350])[:2]
-    heads, boxes = [], []
+    heads, boxes, covers_extra = [], [], []
     for name, spec in (template.get("text") or {}).items():
         words = (texts or {}).get(name)
         if not words:
@@ -132,6 +132,24 @@ def build_html(template: dict, texts: dict, root: Path, photo: Path | None = Non
         min_size = float(spec.get("min_size", round(size * 0.6)))
         # If line spacing is fixed to the paper's lines, shrink letters but keep the spacing.
         inner = html.escape(str(words)).replace(chr(10), "<br>")
+        bub = spec.get("bubble")
+        if isinstance(bub, dict) and isinstance(bub.get("box"), list) and len(bub["box"]) == 4:
+            # bubble: the chat bubble drawn in the template is covered with the page color and
+            # drawn again sized to the words, so a short message gets a short bubble.
+            ox, oy, ow, oh = bub["box"]
+            pad = max(0.0, float(x) - float(ox))
+            covers_extra.append(
+                f'<div class="cover" style="left:{_px(ox - 3)};top:{_px(oy - 3)};width:{_px(ow + 6)};height:{_px(oh + 6)};'
+                f'background:{html.escape(str(bub.get("page_color", "#ffffff")))}"></div>')  # 3 px more, for soft edges
+            side = "flex-end" if spec.get("align") == "right" else "flex-start"
+            inner = (f'<span style="display:inline-flex;align-items:center;box-sizing:border-box;'
+                     f'height:{_px(oh)};max-width:100%;padding:0 {_px(pad)};'
+                     f'background:{html.escape(str(bub.get("color", "#E0E1E6")))};'
+                     f'border-radius:{_px(bub.get("radius", 22))}">{inner}</span>')
+            style = (f"left:{_px(ox)};top:{_px(oy)};width:{_px(ow)};height:{_px(oh)};"
+                     f"font-family:{family};font-weight:{int(spec.get('weight', 400))};font-size:{_px(size)};"
+                     f"line-height:{line};color:{spec.get('color', '#111111')};"
+                     f"align-items:{side};justify-content:center;")
         hl = spec.get("highlight")
         if hl:
             # A solid color behind the words, sized to them (like a highlighter), line by line.
@@ -184,7 +202,7 @@ html, body {{ margin: 0; }}
 </style></head>
 <body><div class="canvas">
 {chr(10).join(x for x in layers if x)}
-{chr(10).join(covers)}
+{chr(10).join(covers + covers_extra)}
 {logo_div}
 {chr(10).join(boxes)}
 </div>

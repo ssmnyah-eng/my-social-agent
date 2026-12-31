@@ -220,3 +220,25 @@ def test_logo_spot_uses_the_brand_logo(repo):
     templates.make_graphic("2027-01-04_facebook_image_test", root=repo,
                            render=lambda page, out, w, h: (seen.setdefault("h", page.read_text()), [])[1])
     assert 'class="logo"' in seen["h"] and "logo.jpg" in seen["h"]
+
+
+def test_chat_bubble_is_redrawn_to_fit_the_words(repo):
+    (repo / "brand/templates/text convo.png").write_bytes(b"x")
+    p = repo / "brand/templates/templates.yaml"
+    p.write_text(p.read_text() + '''
+  - file: "text convo.png"
+    ready: true
+    size: [1080, 1080]
+    text:
+      second: {box: [138, 717, 511, 88], font: "Inter", size: 40,
+               bubble: {box: [108, 698, 571, 128], color: "#E0E1E6", page_color: "#FFFFFF", radius: 22}}
+''')
+    make_pkg(repo, data={"graphic": {"template": "text convo", "text": {"second": "4 guys beat me to it."}}})
+    seen = {}
+    templates.make_graphic("2027-01-04_facebook_image_test", root=repo,
+                           render=lambda page, out, w, h: (seen.setdefault("h", page.read_text()), [])[1])
+    h = seen["h"]
+    # the drawn bubble is painted over, and a new one is drawn around the words only
+    assert "left:105px;top:695px;width:577px;height:134px;background:#FFFFFF" in h
+    assert "display:inline-flex" in h and "background:#E0E1E6" in h and "border-radius:22px" in h
+    assert "padding:0 30px" in h and "4 guys beat me to it." in h
