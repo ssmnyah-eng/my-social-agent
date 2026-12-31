@@ -163,16 +163,17 @@ def system_prompt(root: Path, skill: str, settings: Settings) -> str:
 
 
 def run_skill(skill: str, step: planner.Step, root: Path, settings: Settings, client=None, out=print) -> str:
-    import anthropic
-
+    vertex = False
     if client is None:
+        import anthropic  # only needed when the agent really calls Claude, not in the tests
+
         if str(settings.get("claude.provider", "anthropic")).lower() == "vertex":
             import os
             client = anthropic.AnthropicVertex(project_id=os.environ["GOOGLE_CLOUD_PROJECT"],
                                                region=os.environ.get("CLOUD_ML_REGION", "global"))
         else:
             client = anthropic.Anthropic()
-    vertex = isinstance(client, getattr(anthropic, "AnthropicVertex", ()))
+        vertex = isinstance(client, getattr(anthropic, "AnthropicVertex", ()))
     box = Sandbox(root, settings)
     tools = list(TOOLS)
     if skill in WEB_SKILLS:
