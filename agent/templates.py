@@ -72,19 +72,36 @@ def _px(v) -> str:
     return f"{float(v):g}px"
 
 
-def _font_css(spec: dict, root: Path) -> tuple[str, str]:
-    """Returns (@font-face or Google Fonts link, CSS font-family) for one text box."""
+def _google(family: str, weight: int) -> str:
+    return f'<link rel="stylesheet" href="{GOOGLE_FONTS}{family.replace(" ", "+")}:wght@{weight}&display=block">'
+
+
+def _font_css(spec: dict, root: Path) -> tuple[list[str], str]:
+    """Returns (the <link> or @font-face lines, the CSS font-family) for one text box.
+
+    font_file: the font's own file in the brand folder (for fonts that aren't Google Fonts).
+    fallback_font: a Google Font to use when that file isn't there yet (for example Caveat
+    in place of Linotype Feltpen).
+    """
     family = str(spec.get("font") or "Inter")
+    weight = int(spec.get("weight", 400))
+    fallback = spec.get("fallback_font")
+    heads, stack = [], [f'"{family}"']
     f = spec.get("font_file")
+    have_file = False
     if f:
         path = (root / "brand" / str(f)).resolve()
-        if (root / "brand").resolve() not in path.parents or not path.is_file():
+        have_file = (root / "brand").resolve() in path.parents and path.is_file()
+        if have_file:
+            heads.append(f'@font-face {{ font-family: "{family}"; src: url("{path.as_uri()}"); font-weight: {weight}; }}')
+        elif not fallback:
             raise TemplateError(f"The font file brand/{f} isn't in the brand folder.")
-        weight = int(spec.get("weight", 400))
-        return (f'@font-face {{ font-family: "{family}"; src: url("{path.as_uri()}"); font-weight: {weight}; }}',
-                f'"{family}", sans-serif')
-    link = f'<link rel="stylesheet" href="{GOOGLE_FONTS}{family.replace(" ", "+")}:wght@100..900&display=block">'
-    return link, f'"{family}", sans-serif'
+    elif not fallback:
+        heads.append(_google(family, weight))
+    if fallback:
+        heads.append(_google(str(fallback), weight))
+        stack.append(f'"{fallback}"')
+    return heads, ", ".join(stack + ["sans-serif"])
 
 
 def build_html(template: dict, texts: dict, root: Path, photo: Path | None = None) -> str:
@@ -101,8 +118,8 @@ def build_html(template: dict, texts: dict, root: Path, photo: Path | None = Non
         box = spec.get("box")
         if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
             raise TemplateError(f"The '{name}' box on {template['file']} isn't set yet in templates.yaml.")
-        head, family = _font_css(spec, root)
-        heads.append(head)
+        font_heads, family = _font_css(spec, root)
+        heads.extend(font_heads)
         x, y, bw, bh = box
         size = float(spec.get("size", 48))
         lh = spec.get("line_height_px")

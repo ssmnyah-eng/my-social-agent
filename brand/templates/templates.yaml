@@ -8,7 +8,7 @@
 #
 # Fonts: any Google Font works by its name (Inter, Nunito Sans...). Any other font needs its file
 # in the brand folder, given as font_file (for example assets/fonts/feltpen.ttf), and only if the brand is
-# allowed to use it.
+# allowed to use it. fallback_font names a Google Font to use until that file is in.
 #
 # photo: a spot for a stock photo from Pexels, as {box: [left, top, width, height]}. The photo is
 # placed on top of the template, cropped to fill its box. If the template image has a see-through
@@ -36,10 +36,10 @@ templates:
     ready: false
     size: [1080, 1350]
     text:
-      title: {box: null, font: "Linotype Feltpen", font_file: null, weight: 700, size: 64,
-              line_height_px: null, color: "#111111", valign: "top"}
-      body: {box: null, font: "Linotype Feltpen", font_file: null, weight: 400, size: 48,
-             line_height_px: null, color: "#111111", valign: "top"}
+      title: {box: null, font: "Linotype Feltpen", font_file: null, fallback_font: "Caveat", weight: 700,
+              size: 64, line_height_px: null, color: "#111111", valign: "top"}
+      body: {box: null, font: "Linotype Feltpen", font_file: null, fallback_font: "Caveat", weight: 400,
+             size: 48, line_height_px: null, color: "#111111", valign: "top"}
 
   # Two people texting. Boxes are already set from the template image (1080 x 1080).
   # The bubbles don't stretch, so keep each message to about one line.

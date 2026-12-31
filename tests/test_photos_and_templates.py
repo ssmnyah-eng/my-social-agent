@@ -181,3 +181,14 @@ def test_highlight_and_cover(repo):
     h = seen["h"]
     assert 'class="cover"' in h and "#F4F3E7" in h
     assert "background:#38B6FF" in h and "Track the cost per job." in h
+
+
+def test_paid_font_falls_back_to_free_google_font(repo):
+    spec = {"font": "Linotype Feltpen", "font_file": "assets/fonts/feltpen.ttf", "fallback_font": "Caveat", "weight": 700}
+    heads, family = templates._font_css(spec, repo)
+    assert family.startswith('"Linotype Feltpen", "Caveat"')
+    assert any("family=Caveat:wght@700" in h for h in heads)
+    (repo / "brand/assets/fonts").mkdir(parents=True, exist_ok=True)
+    (repo / "brand/assets/fonts/feltpen.ttf").write_bytes(b"font")
+    heads, _ = templates._font_css(spec, repo)
+    assert any("@font-face" in h and "feltpen.ttf" in h for h in heads)
