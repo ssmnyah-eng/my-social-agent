@@ -152,6 +152,19 @@ def build_html(template: dict, texts: dict, root: Path, photo: Path | None = Non
         x, y, cw, ch = c["box"]
         covers.append(f'<div class="cover" style="left:{_px(x)};top:{_px(y)};width:{_px(cw)};height:{_px(ch)};'
                       f'background:{html.escape(str(c.get("color", "#ffffff")))}"></div>')
+    # logo: a spot for the brand's logo picture (brand/brand-kit.yaml → logo → main, or the spot's
+    # own file), shrunk to fit its box without stretching.
+    logo_div = ""
+    lspot = template.get("logo")
+    if lspot:
+        from .config import Settings, value
+        f = lspot.get("file") or value((Settings(root).brand_kit.get("logo") or {}).get("main"))
+        lp = (root / "brand" / str(f)).resolve() if f and "[" not in str(f) else None
+        if not lp or (root / "brand").resolve() not in lp.parents or not lp.is_file():
+            raise TemplateError(f"{template['file']} has a logo spot, but the logo file isn't in brand/ yet.")
+        x, y, lw, lh = lspot["box"]
+        logo_div = (f'<img class="logo" src="{lp.as_uri()}" style="left:{_px(x)};top:{_px(y)};'
+                    f'width:{_px(lw)};height:{_px(lh)}">')
     under = template.get("photo_under_template", False)
     layers = ([photo_div, f'<img class="bg" src="{bg.as_uri()}">'] if under
               else [f'<img class="bg" src="{bg.as_uri()}">', photo_div])
@@ -165,12 +178,14 @@ html, body {{ margin: 0; }}
 .bg {{ position: absolute; inset: 0; width: 100%; height: 100%; }}
 .photo {{ position: absolute; background: center/cover no-repeat; }}
 .cover {{ position: absolute; }}
+.logo {{ position: absolute; object-fit: contain; }}
 .box {{ position: absolute; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
         overflow-wrap: break-word; }}
 </style></head>
 <body><div class="canvas">
 {chr(10).join(x for x in layers if x)}
 {chr(10).join(covers)}
+{logo_div}
 {chr(10).join(boxes)}
 </div>
 <script>

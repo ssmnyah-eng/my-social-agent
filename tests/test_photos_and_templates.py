@@ -205,3 +205,18 @@ def test_business_name_comes_from_the_brand_kit(repo):
     templates.make_graphic("2027-01-04_facebook_image_test", root=repo,
                            render=lambda page, out, w, h: (seen.setdefault("h", page.read_text()), [])[1])
     assert "Test Brand Co" in seen["h"]
+
+
+def test_logo_spot_uses_the_brand_logo(repo):
+    ready_text_template(repo)
+    p = repo / "brand/templates/templates.yaml"
+    p.write_text(p.read_text().replace("    size: [1080, 1080]\n", "    size: [1080, 1080]\n    logo: {box: [470, 930, 140, 140], file: \"assets/logo.jpg\"}\n", 1))
+    make_pkg(repo, data={"graphic": {"template": "text message", "text": {"first": "Hi"}}})
+    with pytest.raises(templates.TemplateError, match="logo file"):
+        templates.make_graphic("2027-01-04_facebook_image_test", root=repo, render=lambda *a: [])
+    (repo / "brand/assets").mkdir(exist_ok=True)
+    (repo / "brand/assets/logo.jpg").write_bytes(b"jpg")
+    seen = {}
+    templates.make_graphic("2027-01-04_facebook_image_test", root=repo,
+                           render=lambda page, out, w, h: (seen.setdefault("h", page.read_text()), [])[1])
+    assert 'class="logo"' in seen["h"] and "logo.jpg" in seen["h"]

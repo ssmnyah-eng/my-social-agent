@@ -22,6 +22,10 @@
 # business_name: a text box with this name gets the brand's name from brand/brand-kit.yaml
 # (brand_name) on every picture, unless a post gives other words for it.
 #
+# logo: a spot for the brand's logo, {box: [left, top, width, height]}. It uses the logo file named in
+# brand/brand-kit.yaml (logo → main) unless the spot gives its own file. A PNG with a see-through
+# background looks right on any color; a logo on a white square only suits white templates.
+#
 # any_post: true marks a template that fits any kind of post.
 #
 # A template is only used once ready is true and its image is in this folder.
