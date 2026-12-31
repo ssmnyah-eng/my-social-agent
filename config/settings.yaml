@@ -98,6 +98,11 @@ review_copy:
     # project instead.
     folder_id: ""
     folder_name: "Social agent weekly review"
+  # Emails of the posts waiting for your yes, sent after each daily run from the Gmail of the
+  # Google account that signed in (step 1: the words; step 2: finished posts with pictures).
+  # Who gets them is the REVIEW_EMAIL_TO secret, so no address is written here.
+  email:
+    enabled: false
 
 # Used only by `python -m agent run` (the Claude API). Claude Code uses its own account settings.
 claude:

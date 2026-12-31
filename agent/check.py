@@ -219,7 +219,15 @@ def run_check(root: Path | None = None, env: dict | None = None) -> Report:
                 if name not in seen and not env.get(name):
                     seen.add(name)
                     r.missing_secrets.append((name, "one of the 3 Google keys for the weekly Drive copy "
-                                                    "(`python -m agent drive-token` makes them)"))
+                                                    "(`python -m agent google-token` makes them)"))
+    em = s.get("review_copy.email.enabled", False)
+    if em is True or str(em).strip().lower() == "true":
+        for name in (*DRIVE_SECRETS, "REVIEW_EMAIL_TO"):
+            if name not in seen and not env.get(name):
+                seen.add(name)
+                r.missing_secrets.append((name, "who gets the review emails (one address, or several with commas)"
+                                          if name == "REVIEW_EMAIL_TO" else
+                                          "one of the 3 Google keys (`python -m agent google-token` makes them)"))
     pex = s.get("photos.pexels.enabled", False)
     if (pex is True or str(pex).strip().lower() == "true") and "PEXELS_API_KEY" not in seen and not env.get("PEXELS_API_KEY"):
         seen.add("PEXELS_API_KEY")

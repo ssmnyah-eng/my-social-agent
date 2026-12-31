@@ -78,6 +78,14 @@ jobs:
           python -m agent post
           python -m agent review-sheet
 
+      - name: Email what's waiting for a yes
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          REVIEW_EMAIL_TO: ${{ secrets.REVIEW_EMAIL_TO }}
+        run: python -m agent email-review || true
+
       - name: Save the library back to the repo
         if: always()
         run: |

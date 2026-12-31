@@ -26,7 +26,8 @@ HELP = """Commands (run from the repo's top folder):
   python -m agent graphic ID         Make a post's image from its template (brand/templates/) and its words
   python -m agent templates          List the templates and whether each one is ready
   python -m agent drive-review       Copy the posts waiting for review to Google Drive (the weekly copy)
-  python -m agent drive-token        Sign in to Google once and get the 3 keys for the weekly Drive copy
+  python -m agent email-review       Email the posts newly waiting for your yes (needs review emails turned on)
+  python -m agent google-token       Sign in to Google once and get the 3 keys for the Drive copy and review emails
   python -m agent facebook-test      Check that the Facebook keys work (shows the Page's name)
   python -m agent facebook-token     Turn a short Graph API Explorer token into a Page token that doesn't expire
   python -m agent render SLIDE.html OUT.jpg [W H]  Turn a filled-in HTML slide into an image (default 1080 x 1350)
@@ -129,6 +130,8 @@ def main(argv=None) -> int:
     sub.add_parser("templates")
     sub.add_parser("drive-review")
     sub.add_parser("drive-token")
+    sub.add_parser("google-token")
+    sub.add_parser("email-review")
     sub.add_parser("facebook-test")
     sub.add_parser("facebook-token")
     mr = sub.add_parser("mark-ran"); mr.add_argument("skill")
@@ -194,7 +197,15 @@ def main(argv=None) -> int:
         except DriveError as e:
             print(f"Drive copy failed: {e}"); return 1
         return 0
-    if a.cmd == "drive-token":
+    if a.cmd == "email-review":
+        from .email_review import EmailError, send_review
+        try:
+            for line in send_review():
+                print(line)
+        except EmailError as e:
+            print(f"Review email failed: {e}"); return 1
+        return 0
+    if a.cmd in ("drive-token", "google-token"):
         from .drive import make_token
         return make_token()
     if a.cmd == "status":

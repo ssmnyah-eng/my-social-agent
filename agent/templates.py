@@ -220,8 +220,15 @@ def make_graphic(package_id: str, root: Path | None = None, env: dict | None = N
             raise TemplateError("post.json's photo must be a plain file name in the package folder.")
         photo = pkg.folder / name
 
+    texts = dict(g.get("text") or {})
+    if "business_name" in (t.get("text") or {}) and not texts.get("business_name"):
+        # The brand's name goes in its spot on every picture that has one.
+        from .config import Settings, value
+        name = value(Settings(root).brand_kit.get("brand_name"))
+        if name and "[" not in str(name):
+            texts["business_name"] = str(name)
     page = pkg.folder / "graphic.html"
-    page.write_text(build_html(t, g.get("text") or {}, root, photo), encoding="utf-8")
+    page.write_text(build_html(t, texts, root, photo), encoding="utf-8")
     if render is None:
         from .render import render_fitted as render
     w, h = (t.get("size") or [1080, 1350])[:2]

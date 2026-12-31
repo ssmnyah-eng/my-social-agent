@@ -192,3 +192,16 @@ def test_paid_font_falls_back_to_free_google_font(repo):
     (repo / "brand/assets/fonts/feltpen.ttf").write_bytes(b"font")
     heads, _ = templates._font_css(spec, repo)
     assert any("@font-face" in h and "feltpen.ttf" in h for h in heads)
+
+
+def test_business_name_comes_from_the_brand_kit(repo):
+    ready_text_template(repo)
+    p = repo / "brand/templates/templates.yaml"
+    p.write_text(p.read_text().replace("      reply_short:", "      business_name: {box: [240, 960, 600, 44], size: 24}\n      reply_short:", 1))
+    kit = repo / "brand/brand-kit.yaml"
+    kit.write_text(kit.read_text().replace('brand_name: "[BRAND NAME]"', 'brand_name: "Test Brand Co"', 1))
+    make_pkg(repo, data={"graphic": {"template": "text message", "text": {"first": "Hi"}}})
+    seen = {}
+    templates.make_graphic("2027-01-04_facebook_image_test", root=repo,
+                           render=lambda page, out, w, h: (seen.setdefault("h", page.read_text()), [])[1])
+    assert "Test Brand Co" in seen["h"]

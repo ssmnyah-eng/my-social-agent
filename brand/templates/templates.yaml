@@ -19,6 +19,9 @@
 # cover: plain rectangles painted over the template, [left, top, width, height] and a color, to
 # hide sample words that are still in the picture.
 #
+# business_name: a text box with this name gets the brand's name from brand/brand-kit.yaml
+# (brand_name) on every picture, unless a post gives other words for it.
+#
 # any_post: true marks a template that fits any kind of post.
 #
 # A template is only used once ready is true and its image is in this folder.

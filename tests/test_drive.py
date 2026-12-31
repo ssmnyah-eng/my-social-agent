@@ -117,7 +117,7 @@ def test_big_files_stay_on_github(repo):
 
 def test_bad_sign_in_says_what_to_do(repo):
     turn_on(repo)
-    with pytest.raises(drive.DriveError, match="drive-token"):
+    with pytest.raises(drive.DriveError, match="google-token"):
         drive.copy_review(repo, env=KEYS, session=FakeSession(token_ok=False))
 
 
@@ -128,3 +128,36 @@ def test_check_lists_google_keys_and_refuses_project_link(repo):
     turn_on(repo, folder_id="https://drive.google.com/drive/project/118nucYj_g7axH7WjFmopO4jKrCYyx-o")
     r = run_check(repo, env={"GITHUB_ACTIONS": "true"})
     assert any("project" in p for p in r.problems)
+
+
+def test_review_emails_send_each_step_once(repo):
+    import base64
+    from email import message_from_bytes
+    from agent import email_review
+    p = repo / "config/settings.yaml"
+    p.write_text(p.read_text().replace("  email:\n    enabled: false", "  email:\n    enabled: true", 1))
+    add_review_post(repo)        # a finished post with a picture (step 2)
+    words = repo / "library/04-review/2027-01-05_facebook_text_words"
+    words.mkdir(parents=True)
+    words.joinpath("post.json").write_text(json.dumps({"id": "words-1", "status": "copy_review",
+                                                       "caption": "Only the words so far.", "media": []}))
+    s = FakeSession()
+    env = {**KEYS, "REVIEW_EMAIL_TO": "owner@example.com"}
+    out = email_review.send_review(repo, env=env, session=s)
+    sends = [c for c in s.calls if c[1] == email_review.SEND]
+    assert len(sends) == 2 and "Emailed step 1: 1 posts." in out and "Emailed step 2: 1 posts." in out
+    msgs = [message_from_bytes(base64.urlsafe_b64decode(c[2]["json"]["raw"])) for c in sends]
+    assert msgs[0]["To"] == "owner@example.com" and "Step 1" in msgs[0]["Subject"]
+    assert any(part.get_filename() for part in msgs[1].walk())     # step 2 carries the picture
+    # Nothing new: no second email.
+    s2 = FakeSession()
+    assert email_review.send_review(repo, env=env, session=s2) == ["No new posts to email."]
+
+
+def test_review_email_needs_address(repo):
+    from agent import email_review
+    p = repo / "config/settings.yaml"
+    p.write_text(p.read_text().replace("  email:\n    enabled: false", "  email:\n    enabled: true", 1))
+    assert "REVIEW_EMAIL_TO" in email_review.send_review(repo, env=KEYS, session=FakeSession())[0]
+    with pytest.raises(email_review.EmailError):
+        email_review.recipients({"REVIEW_EMAIL_TO": "not an address"})

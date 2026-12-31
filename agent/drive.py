@@ -6,7 +6,7 @@ owner's Google Drive: one dated folder per week, holding a Google Doc with each 
 caption and details, plus the post's pictures.
 
 How it gets into Drive: the brand owner signs in to Google once on their own computer
-(`python -m agent drive-token`), and the three keys that come out go in GitHub Secrets:
+(`python -m agent google-token`), and the three keys that come out go in GitHub Secrets:
 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN.
 
 It asks Google only for the "drive.file" permission: the agent sees and changes only the
@@ -83,6 +83,20 @@ def drive_settings(s: Settings) -> DriveSettings:
     )
 
 
+def access_token(client_id: str, client_secret: str, refresh_token: str, session) -> str:
+    """Trades the saved Google sign-in (refresh token) for a short-lived access token."""
+    r = session.post(TOKEN_URL, data={"client_id": client_id, "client_secret": client_secret,
+                                      "refresh_token": refresh_token, "grant_type": "refresh_token"},
+                     timeout=60)
+    body = _json(r)
+    if "access_token" not in body:
+        # invalid_grant: the sign-in was taken back or ran out. Never print the keys themselves.
+        raise DriveError("Google didn't accept the saved sign-in "
+                         f"({body.get('error', r.status_code)}). Run `python -m agent google-token` again "
+                         "and replace GOOGLE_REFRESH_TOKEN.")
+    return body["access_token"]
+
+
 class Drive:
     """The few Drive calls the review copy needs, with plain HTTP."""
 
@@ -90,16 +104,7 @@ class Drive:
         if not (client_id and client_secret and refresh_token):
             raise DriveError("GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN must all be set.")
         self._s = session or requests.Session()
-        r = self._s.post(TOKEN_URL, data={"client_id": client_id, "client_secret": client_secret,
-                                          "refresh_token": refresh_token, "grant_type": "refresh_token"},
-                         timeout=60)
-        body = _json(r)
-        if "access_token" not in body:
-            # invalid_grant: the sign-in was taken back or ran out. Never print the keys themselves.
-            raise DriveError("Google didn't accept the saved sign-in "
-                             f"({body.get('error', r.status_code)}). Run `python -m agent drive-token` again "
-                             "and replace GOOGLE_REFRESH_TOKEN.")
-        self._headers = {"Authorization": f"Bearer {body['access_token']}"}
+        self._headers = {"Authorization": f"Bearer {access_token(client_id, client_secret, refresh_token, self._s)}"}
 
     def find(self, name: str, parent: str | None, mime: str | None = FOLDER) -> dict | None:
         q = [f"name = '{_q(name)}'", "trashed = false"]
@@ -260,6 +265,21 @@ def copy_review(root: Path | None = None, env: dict | None = None, today: date |
     return lines
 
 
+GMAIL_SEND = "https://www.googleapis.com/auth/gmail.send"
+
+
+def _scopes_wanted() -> list[str]:
+    """drive.file for the Drive copy, gmail.send for the review emails, both if neither is on yet."""
+    s = Settings()
+    want = []
+    if drive_settings(s).enabled:
+        want.append(SCOPE)
+    v = s.get("review_copy.email.enabled", False)
+    if v is True or str(v).strip().lower() == "true":
+        want.append(GMAIL_SEND)
+    return want or [SCOPE, GMAIL_SEND]
+
+
 def make_token() -> int:
     """Runs on the brand owner's own computer: sign in to Google once, print the keys for GitHub Secrets."""
     try:
@@ -274,7 +294,7 @@ def make_token() -> int:
         {"installed": {"client_id": client_id, "client_secret": secret,
                        "auth_uri": "https://accounts.google.com/o/oauth2/auth", "token_uri": TOKEN_URL,
                        "redirect_uris": ["http://localhost"]}},
-        scopes=[SCOPE])
+        scopes=_scopes_wanted())
     print("A browser window opens. Sign in with the Google account whose Drive gets the weekly copy.")
     creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
     if not creds.refresh_token:

@@ -15,6 +15,7 @@ intake → audience-voice → research → planning → scripts → video / caro
 | `render.py` | Turns HTML slides into images (needs Playwright) |
 | `templates.py` | Makes post images from the brand's own templates in `brand/templates/`: places the words, shrinks them to fit |
 | `pexels.py` | Finds fresh Pexels stock photos by topic and records the photographer's credit |
+| `email_review.py` | Emails the posts waiting for a yes (step 1 words, step 2 finished posts), from the brand owner's Gmail |
 | `drive.py` | The optional weekly copy of review posts in Google Drive (its own folder, `drive.file` permission only) |
 | `config.py`, `paths.py` | Read the settings and know where everything is |
 

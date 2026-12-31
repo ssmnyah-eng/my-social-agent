@@ -338,7 +338,7 @@ Do these steps signed in to the Google account whose Drive gets the copy (the br
    1. On the brand's copy on GitHub: **Code** → **Download ZIP**, then unzip it.
    2. Open a terminal in the unzipped folder.
    3. Run `pip install PyYAML requests google-auth-oauthlib`.
-   4. Run `python -m agent drive-token`.
+   4. Run `python -m agent google-token`.
    5. Paste the Client ID, then the Client secret (it stays hidden as you paste).
    6. A browser opens. Sign in with the owner's Google account.
    7. If Google says it hasn't verified the app, click **Advanced**, then **Go to Social agent**. It's the owner's own app, so this is expected.
@@ -348,6 +348,20 @@ Do these steps signed in to the Google account whose Drive gets the copy (the br
 7. **Turn it on.** In `config/settings.yaml`, under `review_copy:` → `google_drive:`, set `enabled: true`. Leave `folder_id` blank. Commit.
 8. **Run it once by hand:** **Actions** → **Review copy in Google Drive** → **Run workflow**. Open the run: the log shows the new folder's link and the review page's link.
 9. **Optional, to see it in a Drive project:** open the project in Drive, add sources, and pick the **Social agent weekly review** folder.
+
+### Optional: review emails
+
+After each daily run, the agent emails whatever is newly waiting for a yes, from the Gmail of the same Google account: one email with the words to approve (step 1), and one with the finished posts, pictures attached (step 2). Each post is emailed once per step. Approving still happens on GitHub (step 5 near the top of this part); replies to the emails don't reach the agent.
+
+It uses the same Google sign-in as the Drive copy, plus permission to send mail (not to read it). If you already did the Drive steps above, do steps 1, 2, 4 and 5 below and then run the sign-in again, because the saved sign-in doesn't include sending mail yet.
+
+1. **Turn on the Gmail API:** in the same Google Cloud project, Menu → **APIs & Services** → **Library** → search **Gmail API** → **Enable**.
+2. **Add the send permission:** **Google Auth Platform** → **Data Access** → **Add or remove scopes** → tick the one ending in `/auth/gmail.send` → **Update** → **Save**.
+3. **Do the Drive steps 1 to 6 above** if you haven't yet (project, sign-in screen, keys, sign-in, saving the 3 keys).
+4. **Turn the emails on:** in `config/settings.yaml`, under `review_copy:` → `email:`, set `enabled: true`, and commit. (Turn this on before step 5, so the sign-in asks for the send permission.)
+5. **Sign in again:** run `python -m agent google-token` on your computer (same as Drive step 5), sign in with the same Google account, allow sending email, and replace `GOOGLE_REFRESH_TOKEN` in GitHub Secrets with the new value.
+6. **Say who gets the emails:** add a repository secret named `REVIEW_EMAIL_TO` with the address (several addresses work, separated by commas). It's a secret so the address isn't written in the repo.
+7. The next daily run emails what's waiting. To try it right away: **Actions** → **Social agent (daily)** → **Run workflow**.
 
 ---
 
@@ -384,8 +398,10 @@ Use this only if the brand wants it off GitHub Actions. On Google Cloud the skil
 | "the brand forms still have N blanks" | Nothing gets made until the brand is set up | Work through `SETUP-TODO.md` (Part 3) |
 | "FACEBOOK_PAGE_ID and META_PAGE_ACCESS_TOKEN must both be set" | The Facebook secrets are missing | Part 4, "Save them as GitHub Secrets" |
 | "Skipped the Drive copy: ... not set" | The Google keys for the weekly Drive copy are missing | Part 8, "Optional: a weekly copy in Google Drive", steps 5 and 6 |
-| "Google didn't accept the saved sign-in" | The Drive sign-in was taken back, or the app was left in Testing | Check step 3.6 in Part 8, then run `python -m agent drive-token` again and replace `GOOGLE_REFRESH_TOKEN` |
+| "Google didn't accept the saved sign-in" | The Drive sign-in was taken back, or the app was left in Testing | Check step 3.6 in Part 8, then run `python -m agent google-token` again and replace `GOOGLE_REFRESH_TOKEN` |
 | "That's a Google Drive project link, not a folder link" | `folder_id` holds a project link | Leave `folder_id` blank in `config/settings.yaml` |
+| "Skipped the review email: ... not set" | A Google key or `REVIEW_EMAIL_TO` is missing | Part 8, "Optional: review emails" |
+| "Gmail refused (403)" | The Google sign-in doesn't include sending mail | Part 8, "Optional: review emails", steps 1, 2, 4 and 5 |
 | "Google Drive said 404" | `folder_id` points to a folder the agent didn't make | Leave `folder_id` blank |
 | "The Page access token is expired or wrong" | The token stopped working | Part 4, "Get the Page token" again, then update the secret |
 | "The token is missing a permission" | A permission wasn't ticked | Part 4, step 4 of "Get the Page token": add the permissions and make a new token |

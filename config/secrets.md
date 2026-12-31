@@ -24,9 +24,10 @@ Step-by-step for each one: `docs/START-HERE.md`, Parts 4 and 5. `python -m agent
 | `PINTEREST_ACCESS_TOKEN` | Pinterest posting | developers.pinterest.com → My apps |
 | `PEXELS_API_KEY` | Free stock photos for templates with a photo spot (`python -m agent photo`) | pexels.com/api (docs/START-HERE.md, Part 3) |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Reading and saving files in the brand's Drive folders | Google Cloud Console → IAM → Service accounts → Keys (share the brand's Drive folders with the service account's email) |
-| `GOOGLE_CLIENT_ID` | The weekly review copy in Google Drive (optional) | Google Cloud Console → Google Auth Platform → Clients (docs/START-HERE.md, Part 8) |
+| `GOOGLE_CLIENT_ID` | The review copy in Google Drive and the review emails (both optional) | Google Cloud Console → Google Auth Platform → Clients (docs/START-HERE.md, Part 8) |
 | `GOOGLE_CLIENT_SECRET` | Same as above | Same client |
-| `GOOGLE_REFRESH_TOKEN` | Same as above: the owner's one-time Google sign-in | Run `python -m agent drive-token` on your own computer |
+| `GOOGLE_REFRESH_TOKEN` | Same as above: the owner's one-time Google sign-in | Run `python -m agent google-token` on your own computer |
+| `REVIEW_EMAIL_TO` | Who gets the review emails (one address, or several with commas) | Your own email address |
 | `MEDIA_STORAGE_KEY` | Uploading media to the public storage the platforms download from | Your storage provider |
 
 ## Plug-in slots (add when connected)
