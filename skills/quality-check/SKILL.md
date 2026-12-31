@@ -44,7 +44,8 @@ Make sure nothing posts unless it is on-brand, correct, safe to use and built to
    2. Video length is inside the range in `settings.yaml`.
    3. Caption, title and description are under platform limits.
    4. Hashtag count matches `voice.md`.
-   5. Alt text is there for every image.
+   5. The caption ends with a line that starts "Summary:", right above the hashtags, and says who the post is for, what it's about, and what the brand does.
+   6. Alt text is there for every image.
 7. File checks.
    1. Every file in `media` opens.
    2. Videos have no black or frozen sections and have sound.

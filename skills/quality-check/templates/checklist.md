@@ -21,6 +21,7 @@
 - [ ] Right media size for the format
 - [ ] Video length inside the settings range
 - [ ] Caption, title, description under limits
+- [ ] Caption ends with a "Summary:" line above the hashtags
 - [ ] Right number of hashtags
 - [ ] Alt text on every image
 

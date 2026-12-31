@@ -65,8 +65,9 @@ Turn each idea into every piece of writing the post needs, in the brand's voice 
    1. First line is the hook, rewritten to work as text.
    2. Body gives the value in short lines.
    3. Call to action chosen from `voice.md`.
-   4. Hashtags: the number set in `voice.md`, including the "always include" ones.
-   5. Instagram caption: 2,200 characters max.
+   4. Summary line, right above the hashtags. It starts with "Summary:" and says in plain words who the post is for, what it's about, and what the brand does and who it is, using the words that audience would search for. Example: "Summary: This post is for roofing and home service owners who want to keep more of what they charge. [Brand] helps [who] [what it does]." Take what the brand does only from `voice.md`, `brand/` and the post's sources, never made up.
+   5. Hashtags: the number set in `voice.md`, including the "always include" ones.
+   6. Instagram caption: 2,200 characters max.
 6. Write alt text for every image or slide: one plain sentence describing what is shown.
 7. Read everything back against `voice.md` and fix anything that doesn't sound like the sample captions.
 8. Check every line against `words.md` and remove anything not allowed.
@@ -86,6 +87,7 @@ Post packages in 03 Drafts with `status: "draft"` and all writing fields filled 
 - [ ] Nothing from the "never use" or "not allowed" lists in `words.md`.
 - [ ] On-screen text is under the max words per screen.
 - [ ] Caption, title and description are under platform limits.
+- [ ] Caption ends with a "Summary:" line right above the hashtags.
 - [ ] Hashtag count matches `voice.md`.
 - [ ] Every image or slide has alt text.
 - [ ] Brand words are spelled exactly as in `words.md`.
