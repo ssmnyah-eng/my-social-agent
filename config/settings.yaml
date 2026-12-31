@@ -6,6 +6,11 @@ timezone: "America/New_York"
 # Does the brand approve the calendar and posts before they go live? (true / false)
 approval_required: [true]
 
+# Two-step review (only when approval_required is true): the agent sends the words first, with
+# no pictures made yet. Once you approve the words, it makes the pictures and sends those for a
+# second yes. Nothing is scheduled until both are approved. false: one review of finished posts.
+two_step_review: true
+
 # Test mode: the agent does everything except send posts to Facebook. The posting step only
 # shows what it would have scheduled. Set to false when you're ready to go live.
 test_mode: true

@@ -29,7 +29,7 @@ Every post is one folder named `YYYY-MM-DD_platform_format_short-title` with:
 ```json
 {
   "id": "2026-11-03_instagram_reel_morning-routine",
-  "status": "idea | draft | editing | needs_review | approved | scheduled | posted | failed",
+  "status": "idea | draft | editing | copy_review | copy_approved | needs_review | approved | scheduled | posted | failed",
   "pillar": "Pillar name from brand/pillars.md",
   "platform": "instagram | facebook | pinterest | tiktok | youtube | linkedin",
   "format": "reel | carousel | pin | story | image | text | video",
@@ -65,9 +65,11 @@ Only the fields that fit the format get filled in.
 "graphic": {"template": "whiteboard money math", "text": {"title": "...", "body": "..."}, "photo_search": "work truck"}
 ```
 
-`template` is the template's file name (or enough of it to pick it). `text` has one entry for each text box the template lists in `brand/templates/templates.yaml`. `photo_search` is only needed when the template has a photo spot: a few plain words for Pexels. The code saves `image-01.jpg`, adds it to `media`, and puts the photo's credit in `credits`. `python -m agent templates` lists the templates that are ready.
+`template` is the template's file name (or enough of it to pick it). `text` has one entry for each text box the template lists in `brand/templates/templates.yaml`. `photo_search` is only needed when the template has a photo spot: a few plain words for Pexels. The code saves `image-01.jpg`, adds it to `media`, and puts the photo's credit in `credits`. `python -m agent templates` lists the templates that are ready. Templates marked `any_post: true` fit any kind of post; the others fit the kind of post in their file name.
 
 **Facebook formats:** `text` (words only, with an optional `link`), `image` (one picture), `carousel` (several pictures in one post), `video`/`reel` (one video). `media` lists the file names inside the package folder, in order, for example `["slide-01.jpg", "slide-02.jpg"]`. `scheduled_time` is an ISO time with the time zone, for example `2027-01-06T12:00:00-05:00`; if it's blank, the posting code uses `planned_date` and the first Facebook posting time in `settings.yaml`.
+
+**Two-step review:** when `two_step_review` is true in `config/settings.yaml`, the words are approved before any pictures are made. `copy_review` means the words wait for a yes in 04 Review. `copy_approved` means a person said yes to the words and the package is back in 03 Drafts for its pictures. Media skills only build packages with `status: "copy_approved"`, and never change their words. See CLAUDE.md, Approval.
 
 **Approval:** the `approval` field is written only by `python -m agent approve` (or the Approve posts workflow). It holds a fingerprint of the post, so a post that changes after it was approved has to be approved again.
 

@@ -1,11 +1,12 @@
 # Copies the posts waiting for review to Google Drive once a week
 # (settings: review_copy → google_drive). Does nothing while that's off.
-# 14:00 UTC on Mondays = 9 AM Monday in New York in winter (10 AM in summer).
-name: Weekly review copy (Google Drive)
+# With two-step review, Monday's copy has the words to approve and Thursday's has the
+# finished posts. 14:00 UTC = 9 AM in New York in winter (10 AM in summer).
+name: Review copy in Google Drive
 
 on:
   schedule:
-    - cron: "0 14 * * 1"
+    - cron: "0 14 * * 1,4"
   workflow_dispatch:
 
 permissions:

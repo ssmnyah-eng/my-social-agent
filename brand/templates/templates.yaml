@@ -19,6 +19,8 @@
 # cover: plain rectangles painted over the template, [left, top, width, height] and a color, to
 # hide sample words that are still in the picture.
 #
+# any_post: true marks a template that fits any kind of post.
+#
 # A template is only used once ready is true and its image is in this folder.
 
 templates:

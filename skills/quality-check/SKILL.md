@@ -67,6 +67,8 @@ Make sure nothing posts unless it is on-brand, correct, safe to use and built to
      3. Pull a backup idea from 02 Ideas so the schedule stays full.
 10. Repeat for every package in 03 Drafts.
 
+With `two_step_review` on, run this twice per post (CLAUDE.md, Approval): once on the words alone, before any pictures exist (skip the media checks in steps 6 and 7, then set `copy_review` and move it to 04 Review), and once on the finished post after the words are approved (set `needs_review` and move it to 04 Review).
+
 ## 5. Examples
 Put examples of posts that passed and posts that failed (with the reason) in `examples/`.
 

@@ -166,7 +166,28 @@ def review_doc_html(packages: list[library.Package], skipped: dict[str, list[str
         out.append(f"<p>{len(packages)} posts. To approve, go to the brand's GitHub copy: Actions, then "
                    "Approve posts, then Run workflow, and type the post IDs (or all). Notes left here "
                    "don't reach the agent, so make changes on GitHub.</p>")
-    for p in packages:
+    words = [p for p in packages if p.status == "copy_review"]
+    finished = [p for p in packages if p.status != "copy_review"]
+    if words:
+        out.append("<h1>Step 1: the words (no pictures made yet)</h1>"
+                   "<p>Approving these tells the agent to make their pictures. They come back for step 2.</p>")
+    for p in words:
+        d = p.data
+        out.append(f"<h2>{e(p.id)}</h2>")
+        out.append(f"<p><b>Where and when:</b> {e(str(d.get('platform', '?')))} {e(str(d.get('format', '?')))}, "
+                   f"{e(str(d.get('scheduled_time') or d.get('planned_date') or 'no date yet'))}</p>")
+        if d.get("hook"):
+            out.append(f"<p><b>Hook:</b> {e(str(d['hook']))}</p>")
+        for i, sl in enumerate(d.get("slides") or [], 1):
+            text = sl.get("text") if isinstance(sl, dict) else sl
+            if text:
+                out.append(f"<p><b>Slide {i}:</b> {e(str(text))}</p>")
+        if d.get("script"):
+            out.append("<p><b>Script:</b><br>" + e(str(d["script"])).replace("\n", "<br>") + "</p>")
+        out.append("<blockquote>" + e(d.get("caption") or "(no caption yet)").replace("\n", "<br>") + "</blockquote>")
+    if words and finished:
+        out.append("<h1>Step 2: finished posts</h1>")
+    for p in finished:
         d = p.data
         out.append(f"<h2>{e(p.id)}</h2>")
         out.append(f"<p><b>Where and when:</b> {e(str(d.get('platform', '?')))} {e(str(d.get('format', '?')))}, "

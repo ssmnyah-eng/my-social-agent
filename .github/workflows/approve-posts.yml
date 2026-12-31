@@ -1,5 +1,7 @@
-# Approve posts waiting in library/04-review, then schedule them on Facebook right away.
+# Approve posts waiting in library/04-review, then schedule the finished ones on Facebook right away.
 # Read library/04-review/REVIEW.md first. Actions → Approve posts → Run workflow.
+# With two-step review, this approves whatever each post is waiting for: its words (step 1),
+# or the finished post with its pictures (step 2).
 name: Approve posts
 
 on:

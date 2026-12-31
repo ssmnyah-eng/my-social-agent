@@ -65,7 +65,7 @@ class Sandbox:
         p = self._resolve(path, write=True)
         if p.name == "post.json":
             data = json.loads(content)              # must be valid JSON
-            if data.get("status") in ("approved", "scheduled", "posted") and self.settings.approval_required:
+            if data.get("status") in ("approved", "copy_approved", "scheduled", "posted") and self.settings.approval_required:
                 raise PermissionError("Approval is on: only a person approves posts. Use status needs_review.")
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
@@ -141,7 +141,12 @@ def system_prompt(root: Path, skill: str, settings: Settings) -> str:
     lead = (root / "CLAUDE.md").read_text(encoding="utf-8")
     shared = (root / "skills" / "README.md").read_text(encoding="utf-8")
     sk = (root / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
-    approval = ("Approval is ON: when a draft passes every check, set status needs_review and move it to "
+    approval = ("Approval is ON, in two steps: when a draft's words pass every check and its pictures aren't "
+                "made yet, set status copy_review and move it to review. Make pictures only for packages with "
+                "status copy_approved. When a copy_approved package's pictures pass every check, set status "
+                "needs_review and move it to review. Never set copy_approved or approved."
+                if settings.two_step_review else
+                "Approval is ON: when a draft passes every check, set status needs_review and move it to "
                 "review. Never set approved." if settings.approval_required else
                 "Approval is OFF: when a draft passes every check, set status approved and move it to approved.")
     return (

@@ -290,19 +290,25 @@ The daily run uses **Claude Code**, signed in with the brand owner's Claude acco
 
 ## Part 8: Every week
 
-1. **Each morning** the daily run makes new posts and puts them in `library/04-review`.
-2. **Read** `library/04-review/REVIEW.md`.
-3. **To change a post:** open its folder in `04-review`, edit `post.json` (the `caption` line), and commit.
+With `two_step_review: true` in `config/settings.yaml` (the starting setting), every post gets two yeses: one for its words, then one for the finished post with its pictures. Nothing is scheduled until both are given. With `false`, posts come to you once, finished.
+
+1. **Each morning** the daily run writes new posts and puts them in `library/04-review`.
+2. **Read** `library/04-review/REVIEW.md`. It has two parts:
+   1. **Step 1: the words.** Posts with their words only. No pictures are made yet.
+   2. **Step 2: finished posts.** Posts whose words you approved, now with their pictures.
+3. **To change a post:** open its folder in `04-review`, edit `post.json` (the `caption` line, or the words in `hook`, `slides` or `script`), and commit.
 4. **To drop a post:** delete its folder.
-5. **To approve:** **Actions** → **Approve posts** → **Run workflow** → type the IDs or `all`.
-6. **Approved posts go to Facebook's scheduler** right after you approve, and again every morning.
+5. **To approve:** **Actions** → **Approve posts** → **Run workflow** → type the IDs or `all` → **Run workflow**. The same button works for both steps: it approves whatever each post is waiting for.
+   1. **Words approved:** the post goes back to the agent, which makes its pictures on the next daily run and puts it back in `04-review` under Step 2.
+   2. **Finished post approved:** it goes to Facebook's scheduler right away, and again every morning.
+6. If a post's words change after you approved them, it asks for your yes on the words again before it can be approved.
 7. **Once a week**, read the newest report in `library/07-reports`.
 8. **Daily summaries** of what ran are in `library/07-reports/run_YYYY-MM-DD.md`.
 9. To turn approval off so posts go out without a person's yes, set `approval_required: false` in `config/settings.yaml`. Only do this once you trust what it makes.
 
 ### Optional: a weekly copy in Google Drive
 
-Every Monday morning, this puts the posts waiting for review into the brand owner's Google Drive: a folder named `Review YYYY-MM-DD` with a Google Doc of the captions and details, plus the post pictures. Approving still happens on GitHub (step 5 above); notes left in Drive don't reach the agent.
+Every Monday and Thursday morning, this puts the posts waiting for review into the brand owner's Google Drive: a folder named `Review YYYY-MM-DD` with a Google Doc of the words and details, plus the post pictures. With the two-step review, the doc has the words to approve (Step 1) and the finished posts (Step 2) in their own parts. To change the days, edit the `cron` line in `.github/workflows/drive-review.yml`. Approving still happens on GitHub (step 5 above); notes left in Drive don't reach the agent.
 
 The agent asks Google only for permission to see and change the files and folders it makes itself, nothing else in the Drive. So the first run makes its own folder, **Social agent weekly review**, in **My Drive**, and uses it every week after. You can move that folder anywhere in the Drive.
 
@@ -340,7 +346,7 @@ Do these steps signed in to the Google account whose Drive gets the copy (the br
    9. The terminal shows three values: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`.
 6. **Save the three keys** in the brand's copy: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, once for each, with the exact names above. Then close the terminal. Never paste them into a file.
 7. **Turn it on.** In `config/settings.yaml`, under `review_copy:` → `google_drive:`, set `enabled: true`. Leave `folder_id` blank. Commit.
-8. **Run it once by hand:** **Actions** → **Weekly review copy (Google Drive)** → **Run workflow**. Open the run: the log shows the new folder's link and the review page's link.
+8. **Run it once by hand:** **Actions** → **Review copy in Google Drive** → **Run workflow**. Open the run: the log shows the new folder's link and the review page's link.
 9. **Optional, to see it in a Drive project:** open the project in Drive, add sources, and pick the **Social agent weekly review** folder.
 
 ---

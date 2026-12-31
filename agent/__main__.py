@@ -52,11 +52,22 @@ def cmd_approve(a):
     if not picked:
         print("Nothing matched in library/04-review." if review else "Nothing is waiting in library/04-review.")
         return 1
+    two_step = Settings().two_step_review
+    failed = 0
     for p in picked:
-        library.approve(p, by=a.by)
-        print(f"Approved {p.id}. It will go to Facebook's scheduler on the next posting run.")
+        was = p.status
+        try:
+            library.approve(p, by=a.by, two_step=two_step)
+        except library.ApprovalError as e:
+            failed += 1
+            print(e)
+            continue
+        if was == "copy_review":
+            print(f"Approved the words for {p.id}. The agent makes its pictures next, then it comes back for your yes.")
+        else:
+            print(f"Approved {p.id}. It will go to Facebook's scheduler on the next posting run.")
     library.write_review_sheet()
-    return 0
+    return 1 if failed and failed == len(picked) else 0
 
 
 def cmd_facebook_test(_):
@@ -173,7 +184,7 @@ def main(argv=None) -> int:
             here = (paths.ROOT / FOLDER / t["file"]).is_file()
             state = "ready" if t.get("ready") is True and here else ("image missing" if not here else "not ready yet")
             print(f"  {t['file']}: {state}, text: {', '.join((t.get('text') or {}).keys())}"
-                  + (", has a photo spot" if t.get("photo") else ""))
+                  + (", has a photo spot" if t.get("photo") else "") + (", for any post" if t.get("any_post") else ""))
         return 0
     if a.cmd == "drive-review":
         from .drive import DriveError, copy_review

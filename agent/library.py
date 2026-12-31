@@ -114,6 +114,21 @@ def move(pkg: Package, stage: str, root: Path | None = None) -> Package:
     return pkg
 
 
+# The words alone, for the first step of a two-step review.
+COPY_FIELDS = ("platform", "format", "hook", "script", "slides", "caption", "hashtags",
+               "cta", "title", "description", "link")
+
+
+def copy_hash(data: dict) -> str:
+    picked = {k: data.get(k) for k in COPY_FIELDS}
+    blob = json.dumps(picked, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()[:16]
+
+
+class ApprovalError(Exception):
+    pass
+
+
 def content_hash(data: dict) -> str:
     """A fingerprint of what the audience will see."""
     picked = {k: data.get(k) for k in CONTENT_FIELDS}
@@ -121,11 +136,30 @@ def content_hash(data: dict) -> str:
     return hashlib.sha256(blob).hexdigest()[:16]
 
 
-def approve(pkg: Package, by: str = "", root: Path | None = None) -> Package:
-    """Mark a package approved and tie the approval to its current content."""
-    pkg.data["status"] = "approved"
+def approve(pkg: Package, by: str = "", root: Path | None = None, two_step: bool = False) -> Package:
+    """Approve what the package is waiting for, tied to its current content.
+
+    status copy_review: the words are approved. The package goes back to 03-drafts as
+    copy_approved, so the pictures get made, then comes back for its second yes.
+    Any other status: the finished post is approved and goes to 05-approved. In a two-step
+    review, the words must still be the ones approved in step one.
+    """
     pkg.data.setdefault("checks", {})
-    pkg.data["approval"] = {"by": by, "content_hash": content_hash(pkg.data)}
+    appr = dict(pkg.data.get("approval") or {})
+    if pkg.status == "copy_review":
+        appr["copy"] = {"by": by, "copy_hash": copy_hash(pkg.data)}
+        pkg.data["approval"] = appr
+        pkg.data["status"] = "copy_approved"
+        pkg.save()
+        return move(pkg, "drafts", root)
+    if two_step:
+        step1 = appr.get("copy") or {}
+        if step1.get("copy_hash") != copy_hash(pkg.data):
+            raise ApprovalError(f"{pkg.id}: the words changed after you approved them (or were never "
+                                "approved), so they need your yes again first.")
+    appr.update({"by": by, "content_hash": content_hash(pkg.data)})
+    pkg.data["approval"] = appr
+    pkg.data["status"] = "approved"
     pkg.save()
     return move(pkg, "approved", root)
 
@@ -139,13 +173,35 @@ def write_review_sheet(root: Path | None = None) -> Path:
     """Writes library/04-review/REVIEW.md: every post waiting for a yes, in one readable page."""
     root = root or paths.ROOT
     review = list_packages("review", root)
+    words = [p for p in review if p.status == "copy_review"]
+    finished = [p for p in review if p.status != "copy_review"]
     lines = ["# Posts waiting for your yes", ""]
     if not review:
         lines.append("Nothing is waiting right now.")
     else:
         lines += [f"{len(review)} posts. To approve, go to **Actions → Approve posts → Run workflow** and type "
                   "the post IDs (or `all`). To change one, edit its `post.json` first; to drop one, delete its folder.", ""]
-    for p in review:
+    if words:
+        lines += ["# Step 1: the words (no pictures made yet)", "",
+                  "Approving these tells the agent to make their pictures. They come back here for step 2.", ""]
+    for p in words:
+        d = p.data
+        lines += [f"## {p.id}", "",
+                  f"- **Where and when:** {d.get('platform', '?')} {d.get('format', '?')}, "
+                  f"{d.get('scheduled_time') or d.get('planned_date') or 'no date yet'}",
+                  f"- **To change it:** edit `{p.folder.name}/post.json`", ""]
+        if d.get("hook"):
+            lines.append(f"**Hook:** {d['hook']}")
+        for i, sl in enumerate(d.get("slides") or [], 1):
+            text = sl.get("text") if isinstance(sl, dict) else sl
+            if text:
+                lines.append(f"**Slide {i}:** {text}")
+        if d.get("script"):
+            lines += ["**Script:**", "", str(d["script"])]
+        lines += ["", "> " + (d.get("caption") or "(no caption yet)").replace("\n", "\n> "), ""]
+    if words and finished:
+        lines += ["# Step 2: finished posts", ""]
+    for p in finished:
         d = p.data
         lines += [f"## {p.id}", "",
                   f"- **Where and when:** {d.get('platform', '?')} {d.get('format', '?')}, "

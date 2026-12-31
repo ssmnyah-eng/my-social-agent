@@ -180,3 +180,72 @@ def test_story_api_calls():
     assert fb.photo_story(img) == "st1"
     assert s.calls[0]["data"]["published"] == "false" and s.calls[1]["url"].endswith("/123/photo_stories")
     assert s.calls[1]["data"]["photo_id"] == "ph1"
+
+
+def _two_step_draft(repo, fmt="image", media=False):
+    import json
+    folder = repo / "library/03-drafts/2027-01-04_facebook_image_twostep"
+    folder.mkdir(parents=True)
+    d = {"id": "twostep", "platform": "facebook", "format": fmt, "status": "draft",
+         "caption": "Cost per lead is the wrong number.", "planned_date": "2027-01-06",
+         "media": [{"file": "image-01.jpg"}]}
+    (folder / "post.json").write_text(json.dumps(d))
+    if media:
+        (folder / "image-01.jpg").write_bytes(b"x")
+    return folder
+
+
+def test_two_step_words_first_then_pictures(repo):
+    import json
+    from agent import library, plan
+    from agent.config import Settings
+    fill_brand(repo)
+    assert Settings(repo).two_step_review
+    folder = _two_step_draft(repo)
+    pl = plan.make_plan(repo)
+    names = [s.skill for s in pl.steps]
+    # No pictures until the words are approved; the words go to quality-check first.
+    assert "static-posts" not in names and "quality-check" in names
+
+    # Quality-check sends the words for review.
+    d = json.loads((folder / "post.json").read_text()); d["status"] = "copy_review"
+    (folder / "post.json").write_text(json.dumps(d))
+    pkg = library.move(library.find("twostep", repo), "review", repo)
+    sheet = library.write_review_sheet(repo).read_text()
+    assert "Step 1: the words" in sheet
+
+    # A person approves the words: back to drafts, and now the pictures are due.
+    pkg = library.approve(pkg, by="Boss", root=repo, two_step=True)
+    assert pkg.status == "copy_approved" and pkg.stage == "drafts"
+    assert "static-posts" in [s.skill for s in plan.make_plan(repo).steps]
+
+    # Pictures made, checked, back for the second yes, then approved.
+    (pkg.folder / "image-01.jpg").write_bytes(b"x")
+    pkg.data["status"] = "needs_review"; pkg.save()
+    pkg = library.move(pkg, "review", repo)
+    pkg = library.approve(pkg, by="Boss", root=repo, two_step=True)
+    assert pkg.status == "approved" and library.approval_still_valid(pkg)
+
+
+def test_two_step_words_changed_after_yes_need_a_new_yes(repo):
+    import pytest
+    from agent import library
+    _two_step_draft(repo, media=True)
+    pkg = library.find("twostep", repo)
+    pkg.data["status"] = "copy_review"; pkg.save()
+    pkg = library.approve(pkg, root=repo, two_step=True)
+    pkg.data["caption"] = "Different words now."
+    pkg.data["status"] = "needs_review"; pkg.save()
+    pkg = library.move(pkg, "review", repo)
+    with pytest.raises(library.ApprovalError, match="words changed"):
+        library.approve(pkg, root=repo, two_step=True)
+
+
+def test_agent_cannot_approve_words_itself(repo):
+    import json
+    import pytest
+    from agent.config import Settings
+    from agent.engine_api import Sandbox
+    box = Sandbox(repo, Settings(repo))
+    with pytest.raises(PermissionError):
+        box.write_file("library/03-drafts/x/post.json", json.dumps({"status": "copy_approved"}))

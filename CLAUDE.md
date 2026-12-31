@@ -21,6 +21,11 @@ The skills talk about Google Drive folders. In this repo they are the `library/`
 
 ## Approval
 - If `approval_required` is true in `config/settings.yaml`: quality-check puts every post that passes into `library/04-review` with `status: "needs_review"`. Never set a post to `approved` and never run `python -m agent approve` yourself. Only a person approves, with the Approve posts workflow or `python -m agent approve`, and only when they say so in their own words.
+- If `approval_required` and `two_step_review` are both true, a post gets two yeses:
+  1. Quality-check checks the words of each new draft (no pictures made yet). When they pass, set `status: "copy_review"` and move the package to `library/04-review`.
+  2. A person approves the words, which sets `status: "copy_approved"` and moves the package back to `library/03-drafts`. Never set `copy_approved` yourself.
+  3. Media skills make pictures and video only for packages with `status: "copy_approved"`. Don't change their words.
+  4. Quality-check checks the finished post. When it passes, set `status: "needs_review"` and move it to `library/04-review` for the second yes.
 - If `approval_required` is false: quality-check sets passing posts to `approved` and moves them to `library/05-approved`.
 - The posting code checks this again: a post that changed after it was approved goes back to `04-review`.
 

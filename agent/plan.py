@@ -142,18 +142,24 @@ def make_plan(root: Path | None = None, now: datetime | None = None) -> Plan:
     # 6. media
     drafts = library.list_packages("drafts", root)
     need: dict[str, int] = {}
+    two_step = Settings(root).two_step_review
     for p in drafts:
         fmt = p.data.get("format", "")
         skill = MEDIA_SKILL.get(fmt)
-        if skill and not _has_media(p):
+        # In a two-step review, pictures are made only after the words are approved.
+        if skill and not _has_media(p) and (not two_step or p.data.get("status") == "copy_approved"):
             need[skill] = need.get(skill, 0) + 1
     for skill in ("video", "carousels", "static-posts", "pins", "stories"):
         if need.get(skill):
             steps.append(Step(skill, f"{need[skill]} drafts need their media", need[skill]))
 
     # 7. quality-check: drafts that are complete
-    ready = [p for p in drafts if p.data.get("status") == "draft"
-             and (MEDIA_SKILL.get(p.data.get("format", "")) is None or _has_media(p))]
+    def _ready(p):
+        no_media = MEDIA_SKILL.get(p.data.get("format", "")) is None
+        if p.data.get("status") == "draft":
+            return two_step or no_media or _has_media(p)     # two-step: check the words alone first
+        return two_step and p.data.get("status") == "copy_approved" and (no_media or _has_media(p))
+    ready = [p for p in drafts if _ready(p)]
     if ready or to_script or need:
         steps.append(Step("quality-check", f"{len(ready)} drafts are ready to check" if ready
                           else "drafts made today will need checking", len(ready)))
@@ -161,7 +167,10 @@ def make_plan(root: Path | None = None, now: datetime | None = None) -> Plan:
     # 8. approval gate
     review = library.list_packages("review", root)
     if review:
-        waiting.append(f"{len(review)} posts in library/04-review need a yes or a fix "
+        words = sum(1 for p in review if p.data.get("status") == "copy_review")
+        what = (f"{words} need a yes on their words and {len(review) - words} on the finished post"
+                if words else f"{len(review)} posts need a yes or a fix")
+        waiting.append(f"In library/04-review, {what} "
                        "(approve with `python -m agent approve <post id>`, or `--all`).")
 
     # 9. posting: deterministic code

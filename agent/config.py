@@ -64,6 +64,12 @@ class Settings:
         return bool(v) if not isinstance(v, str) else v.strip().lower() != "false"
 
     @property
+    def two_step_review(self) -> bool:
+        """With approval on: the words are approved first, and only then are the pictures made."""
+        v = self.get("two_step_review", False)
+        return self.approval_required and (v is True or (isinstance(v, str) and v.strip().lower() == "true"))
+
+    @property
     def test_mode(self) -> bool:
         v = self.get("test_mode", True)
         return v is True or (isinstance(v, str) and v.strip().lower() == "true")
