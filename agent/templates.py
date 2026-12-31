@@ -114,14 +114,27 @@ def build_html(template: dict, texts: dict, root: Path, photo: Path | None = Non
                  f"text-align:{spec.get('align', 'left')};justify-content:{valign};")
         min_size = float(spec.get("min_size", round(size * 0.6)))
         # If line spacing is fixed to the paper's lines, shrink letters but keep the spacing.
+        inner = html.escape(str(words)).replace(chr(10), "<br>")
+        hl = spec.get("highlight")
+        if hl:
+            # A solid color behind the words, sized to them (like a highlighter), line by line.
+            inner = (f'<span style="background:{html.escape(str(hl))};padding:0.08em 0.3em;'
+                     f'-webkit-box-decoration-break:clone;box-decoration-break:clone">{inner}</span>')
         boxes.append(f'<div class="box" data-name="{html.escape(name)}" data-min="{min_size:g}" '
-                     f'style="{html.escape(style)}"><div>{html.escape(str(words)).replace(chr(10), "<br>")}</div></div>')
+                     f'style="{html.escape(style)}"><div>{inner}</div></div>')
     photo_div = ""
     pspot = template.get("photo")
     if pspot and photo:
         x, y, pw, ph = pspot["box"]
         photo_div = (f'<div class="photo" style="left:{_px(x)};top:{_px(y)};width:{_px(pw)};height:{_px(ph)};'
                      f'background-image:url(&quot;{photo.resolve().as_uri()}&quot;)"></div>')
+    # cover: plain rectangles painted over the template, for example to hide sample words
+    # that are still in the picture.
+    covers = []
+    for c in template.get("cover") or []:
+        x, y, cw, ch = c["box"]
+        covers.append(f'<div class="cover" style="left:{_px(x)};top:{_px(y)};width:{_px(cw)};height:{_px(ch)};'
+                      f'background:{html.escape(str(c.get("color", "#ffffff")))}"></div>')
     under = template.get("photo_under_template", False)
     layers = ([photo_div, f'<img class="bg" src="{bg.as_uri()}">'] if under
               else [f'<img class="bg" src="{bg.as_uri()}">', photo_div])
@@ -134,11 +147,13 @@ html, body {{ margin: 0; }}
 .canvas {{ position: relative; width: {w}px; height: {h}px; overflow: hidden; background: #fff; }}
 .bg {{ position: absolute; inset: 0; width: 100%; height: 100%; }}
 .photo {{ position: absolute; background: center/cover no-repeat; }}
+.cover {{ position: absolute; }}
 .box {{ position: absolute; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
         overflow-wrap: break-word; }}
 </style></head>
 <body><div class="canvas">
 {chr(10).join(x for x in layers if x)}
+{chr(10).join(covers)}
 {chr(10).join(boxes)}
 </div>
 <script>

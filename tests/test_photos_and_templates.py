@@ -115,7 +115,7 @@ def test_graphic_places_words_in_their_boxes(repo):
     lines = templates.make_graphic("2027-01-04_facebook_image_test", root=repo, render=fake_render)
     html = seen["html"]
     assert seen["size"] == (1080, 1080)
-    assert "left:128px;top:297px;width:531px;height:88px" in html
+    assert "left:138px;top:297px;width:511px;height:88px" in html
     assert "&lt;already&gt;" in html            # words are escaped, not run as code
     assert "fonts.googleapis.com/css2?family=Inter" in html
     data = json.loads((folder / "post.json").read_text())
@@ -160,3 +160,24 @@ def test_template_with_photo_spot_gets_a_pexels_photo(repo):
                                    render=lambda page, out, w, h: (seen.setdefault("h", page.read_text()), [])[1])
     assert "Saved photo.jpg (work truck)" in lines
     assert 'class="photo"' in seen["h"] and "photo.jpg" in seen["h"]
+
+
+def test_highlight_and_cover(repo):
+    (repo / "brand/templates/arrows one-liner.png").write_bytes(b"x")
+    p = repo / "brand/templates/templates.yaml"
+    p.write_text(p.read_text() + '''
+  - file: "arrows one-liner.png"
+    ready: true
+    size: [1200, 1200]
+    cover:
+      - {box: [175, 1058, 850, 72], color: "#F4F3E7"}
+    text:
+      caption: {box: [100, 1060, 1000, 68], font: "Inter", size: 44, align: "center", highlight: "#38B6FF"}
+''')
+    make_pkg(repo, data={"graphic": {"template": "arrows one liner", "text": {"caption": "Track the cost per job."}}})
+    seen = {}
+    templates.make_graphic("2027-01-04_facebook_image_test", root=repo,
+                           render=lambda page, out, w, h: (seen.setdefault("h", page.read_text()), [])[1])
+    h = seen["h"]
+    assert 'class="cover"' in h and "#F4F3E7" in h
+    assert "background:#38B6FF" in h and "Track the cost per job." in h
